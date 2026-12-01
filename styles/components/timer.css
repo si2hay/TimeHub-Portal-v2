@@ -1,7 +1,6 @@
 /**
  * @file styles/components/timer.css
  * @description Стили для таймера (обычного и полноэкранного).
- * Убран ellipsis, теперь время аккуратно переносится на новую строку.
  */
 
 .timer-widget {
@@ -11,18 +10,25 @@
     padding: 20px;
     margin-bottom: 20px;
     box-shadow: var(--glass-shadow);
-    transition: background 0.25s ease, box-shadow 0.25s ease;
+    transition: none !important; /* Убираем любые переходы */
     cursor: pointer;
     display: flex;
     flex-direction: column;
     justify-content: center;
     gap: 10px;
     min-height: 165px;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
 }
 
-.timer-widget:hover {
-    background: rgba(255, 255, 255, 0.1);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+/* Убираем ховер нахуй */
+.timer-widget:hover,
+.timer-widget:active,
+.timer-widget:focus {
+    background: var(--glass-bg) !important;
+    box-shadow: var(--glass-shadow) !important;
+    outline: none;
 }
 
 .timer-header {
@@ -70,7 +76,6 @@
 }
 
 .time-value {
-    /* Адаптивный размер шрифта */
     font-size: clamp(18px, calc(28px * var(--font-scale)), 40px);
     font-weight: bold;
     color: var(--text-main);
@@ -78,8 +83,6 @@
     letter-spacing: 1px;
     transform: translateZ(0);
     font-variant-numeric: tabular-nums;
-    
-    /* ФИКС: Разрешаем перенос по словам, убираем троеточие */
     white-space: normal;
     word-break: break-word;
     max-width: 100%;
@@ -310,30 +313,24 @@
         -webkit-backdrop-filter: none;
         background: rgba(15, 17, 21, 0.98);
     }
-    
     .fs-subject {
         text-shadow: none; 
     }
-
     .fs-time-num {
         text-shadow: 0 0 16px rgba(255, 255, 255, 0.1);
         font-size: clamp(calc(50px * var(--font-scale)), 14vw, calc(90px * var(--font-scale)));
     }
-
     .fs-time-value {
         gap: 10px;
         min-height: 80px;
     }
-    
     .fs-room {
         margin-bottom: 30px;
     }
-
     .fs-progress-track {
         height: 10px;
         margin-bottom: 20px;
     }
-
     .fs-progress-fill {
         box-shadow: none; 
     }

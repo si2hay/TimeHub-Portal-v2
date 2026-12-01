@@ -1,0 +1,214 @@
+/**
+ * @file src/ui/notes-widget.ui.js
+ * @description Виджет заметок и ближайших дедлайнов.
+ */
+import { escapeHTML } from '../features/sanitize.utils.js';
+import { getUpcomingDeadlines } from '../features/notes.logic.js';
+import { createDeadlineEditor } from './notes-utils.ui.js';
+
+export function renderNotesWidget(store) {
+    const container = document.createElement('div');
+    container.className = 'notes-widget glass-panel';
+    container.id = 'notes-widget';
+
+    const bodyWrapper = document.createElement('div');
+    bodyWrapper.className = 'notes-body-wrapper';
+    
+    const upcomingSection = document.createElement('div');
+    upcomingSection.className = 'notes-section upcoming-section';
+    
+    const freeSection = document.createElement('div');
+    freeSection.className = 'notes-section free-section';
+
+    const footer = document.createElement('div');
+    footer.className = 'notes-footer';
+    footer.innerHTML = `
+        <input type="text" class="task-input" id="new-note-input" placeholder="+ Новая заметка..." maxlength="200">
+        <button class="task-add-btn" id="btn-add-note">Добавить</button>
+    `;
+
+    container.innerHTML = `
+        <div class="notes-header">
+            <h3>Заметки</h3>
+        </div>
+    `;
+    
+    bodyWrapper.appendChild(upcomingSection);
+    bodyWrapper.appendChild(freeSection);
+    container.appendChild(bodyWrapper);
+    container.appendChild(footer);
+
+    const renderUpcoming = () => {
+        const tasks = store.getAllTasks();
+        const isDone = (n) => store.isDone(n);
+        const upcoming = getUpcomingDeadlines(tasks, isDone);
+
+        if (upcoming.length === 0) {
+            upcomingSection.style.display = 'none';
+            return;
+        }
+        upcomingSection.style.display = 'block';
+
+        upcomingSection.innerHTML = `
+            <div class="notes-section-title">📅 Дедлайны</div>
+            <div class="upcoming-list"></div>
+        `;
+
+        const list = upcomingSection.querySelector('.upcoming-list');
+        
+        upcoming.forEach(t => {
+            const item = document.createElement('div');
+            item.className = 'upcoming-item animate-in';
+            item.innerHTML = `
+                <div class="upcoming-subject">${escapeHTML(t.subject)}</div>
+                <div class="upcoming-text">${escapeHTML(t.text)}</div>
+                <div class="task-deadline-slot"></div>
+            `;
+            const deadlineSlot = item.querySelector('.task-deadline-slot');
+            deadlineSlot.appendChild(createDeadlineEditor(t, store, () => {
+                document.dispatchEvent(new CustomEvent('notes-updated'));
+            }));
+            list.appendChild(item);
+        });
+    };
+
+    const createFreeNoteItem = (note, animate = false) => {
+        const item = document.createElement('div');
+        item.className = 'free-note-item';
+        if (animate) item.classList.add('animate-in');
+        item.dataset.id = note.id;
+
+        item.innerHTML = `
+            <div class="task-text" contenteditable="true" spellcheck="false">${escapeHTML(note.text)}</div>
+            <button class="task-del-btn" title="Удалить">✖</button>
+        `;
+
+        const textEl = item.querySelector('.task-text');
+        textEl.addEventListener('blur', async () => {
+            const newText = textEl.textContent.trim();
+            if (newText === note.text) return;
+            if (!newText) { textEl.textContent = note.text; return; }
+
+            const res = await store.update(note.id, { text: newText });
+            if (res.success) {
+                note.text = newText;
+                document.dispatchEvent(new CustomEvent('notes-updated'));
+            } else {
+                textEl.textContent = note.text;
+            }
+        });
+        textEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); textEl.blur(); }
+        });
+
+        item.querySelector('.task-del-btn').addEventListener('click', async () => {
+            item.classList.add('removing');
+            const res = await store.remove(note.id);
+            if (res.success) {
+                setTimeout(() => {
+                    item.remove();
+                    checkEmptyFreeNotes();
+                    document.dispatchEvent(new CustomEvent('notes-updated'));
+                }, 250);
+            } else {
+                item.classList.remove('removing');
+            }
+        });
+
+        return item;
+    };
+
+    const checkEmptyFreeNotes = () => {
+        const list = freeSection.querySelector('.free-notes-list');
+        const emptyMsg = freeSection.querySelector('.notes-empty-container');
+        
+        if (list && list.querySelectorAll('.free-note-item').length === 0) {
+            if (list) list.remove();
+            if (emptyMsg) emptyMsg.classList.add('is-visible');
+        } else {
+            if (emptyMsg) emptyMsg.classList.remove('is-visible');
+        }
+    };
+
+    const renderFreeNotes = () => {
+        freeSection.innerHTML = `
+            <div class="notes-section-title">📝 Мои заметки</div>
+            <div class="notes-empty-container">
+                <div class="notes-empty">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 10px; opacity: 0.5;">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                    </svg>
+                    <div>Пусто. Запиши что-нибудь!</div>
+                </div>
+            </div>
+        `;
+        const freeNotes = store.getFreeNotes().sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
+        
+        if (freeNotes.length === 0) {
+            checkEmptyFreeNotes();
+            return;
+        }
+
+        const list = document.createElement('div');
+        list.className = 'free-notes-list';
+        freeNotes.forEach(note => list.appendChild(createFreeNoteItem(note)));
+        freeSection.appendChild(list);
+        checkEmptyFreeNotes();
+    };
+
+    const input = footer.querySelector('#new-note-input');
+    const btn = footer.querySelector('#btn-add-note');
+
+    const handleAdd = async () => {
+        const text = input.value.trim();
+        if (!text) return;
+
+        btn.disabled = true;
+        const res = await store.createPersonal({ subject: null, text });
+        btn.disabled = false;
+
+        if (res.success) {
+            input.value = '';
+            
+            let list = freeSection.querySelector('.free-notes-list');
+            if (!list) {
+                list = document.createElement('div');
+                list.className = 'free-notes-list';
+                freeSection.appendChild(list);
+            }
+            
+            const newItem = createFreeNoteItem(res.note, true);
+            list.appendChild(newItem);
+            
+            const emptyMsg = freeSection.querySelector('.notes-empty-container');
+            if (emptyMsg) emptyMsg.classList.remove('is-visible');
+            
+            setTimeout(() => newItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+            
+            document.dispatchEvent(new CustomEvent('notes-updated'));
+        } else {
+            alert('Ошибка: ' + (res.error?.message || 'не удалось добавить'));
+        }
+    };
+
+    btn.addEventListener('click', handleAdd);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleAdd(); });
+
+    renderUpcoming();
+    renderFreeNotes();
+
+    const updateListener = () => {
+        renderUpcoming();
+        const currentFreeCount = freeSection.querySelectorAll('.free-note-item').length;
+        const storeCount = store.getFreeNotes().length;
+        if (currentFreeCount !== storeCount) {
+            renderFreeNotes();
+        }
+    };
+    document.addEventListener('notes-updated', updateListener);
+
+    return container;
+}

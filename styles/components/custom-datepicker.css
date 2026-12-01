@@ -1,8 +1,6 @@
 /**
  * @file styles/components/custom-datepicker.css
  * @description Стили кастомного календаря (createDatepicker).
- * Исправлено обрезание номера недели при крупных шрифтах.
- * Ширина календаря увеличена, бейдж недели ограничен через clamp().
  */
 
 .custom-datepicker-wrapper { position: relative; width: 100%; min-width: 0; }
@@ -20,17 +18,13 @@
     position: absolute;
     top: 100%;
     left: 0;
-
-    /* Ширина увеличена, но не вылезаем за экран */
     width: 320px;
     max-width: calc(100vw - 24px);
-
     background: rgba(20, 22, 26, 0.98) !important;
     border: 1px solid var(--border-color);
     border-radius: 8px;
     margin-top: 5px;
     z-index: 1000;
-
     opacity: 0;
     visibility: hidden;
     transform: translateY(-10px);
@@ -49,6 +43,14 @@
     line-height: 1; font-size: calc(15px * var(--font-scale));
 }
 .dp-nav-btn { background: transparent; border: none; color: var(--accent-color); cursor: pointer; font-size: calc(16px * var(--font-scale)); padding: 5px; }
+
+.dp-clear-btn {
+    text-align: center; font-size: calc(11px * var(--font-scale)); color: #ef4444;
+    cursor: pointer; margin-bottom: 10px; padding: 4px; border-radius: 4px;
+    background: rgba(239, 68, 68, 0.1); transition: background 0.2s;
+}
+.dp-clear-btn:hover { background: rgba(239, 68, 68, 0.2); }
+
 .dp-weekdays {
     display: grid; grid-template-columns: repeat(7, 1fr); text-align: center;
     font-size: calc(11px * var(--font-scale)); color: var(--text-muted);
@@ -57,62 +59,29 @@
 .dp-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 
 .dp-day {
-    text-align: center;
-    padding: 6px 2px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: calc(13px * var(--font-scale));
-    color: var(--text-main);
-    transition: background-color 0.2s;
-    line-height: 1.1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    border: 2px solid transparent;
-    min-width: 0;
-    /* ФИКС: разрешаем бейджу недели не обрезаться */
-    overflow: visible;
-    box-sizing: border-box;
+    text-align: center; padding: 6px 2px; border-radius: 4px; cursor: pointer;
+    font-size: calc(13px * var(--font-scale)); color: var(--text-main);
+    transition: background-color 0.2s; line-height: 1.1;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border: 2px solid transparent; min-width: 0; overflow: visible; box-sizing: border-box;
 }
 
 .dp-day:hover { background: rgba(128,128,128,0.2); }
-
-/* СЕГОДНЯШНИЙ ДЕНЬ — РАМКА */
-.dp-day.today {
-    border: 2px solid var(--accent-color);
-    font-weight: bold;
-}
-
-/* ВЫБРАННЫЙ ДЕНЬ — ЗАЛИВКА */
-.dp-day.selected {
-    background: var(--accent-color);
-    color: var(--accent-text, #fff);
-    font-weight: bold;
-}
+.dp-day.today { border: 2px solid var(--accent-color); font-weight: bold; }
+.dp-day.selected { background: var(--accent-color); color: var(--accent-text, #fff); font-weight: bold; }
 .dp-day.today.selected { box-shadow: 0 0 0 2px var(--bg-color) inset; }
 .dp-day.empty { cursor: default; border: none; }
 
 .dp-week-num {
-    /* ФИКС: ограничиваем рост, чтобы «1 нед.» не обрезался при крупном шрифте */
     font-size: clamp(7px, calc(7px * var(--font-scale)), 10px);
-    color: var(--text-muted);
-    opacity: 0.8;
-    margin-top: 2px;
-    line-height: 1;
-    pointer-events: none;
-    white-space: nowrap;
-    display: block;
+    color: var(--text-muted); opacity: 0.8; margin-top: 2px;
+    line-height: 1; pointer-events: none; white-space: nowrap; display: block;
 }
 .dp-day.selected .dp-week-num { color: rgba(255,255,255,0.8); }
 .dp-day.disabled { opacity: 0.3; cursor: not-allowed; pointer-events: none; }
 .dp-day.disabled:hover { background: transparent; }
 
 @media (max-width: 768px) {
-    .datepicker-dropdown {
-        width: 300px;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-        padding: 12px;
-    }
+    .datepicker-dropdown { width: 300px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); padding: 12px; }
     .dp-day { padding: 5px 1px; }
 }

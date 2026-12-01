@@ -10,6 +10,7 @@ import { initScheduleTab } from './admin/schedule.admin.js';
 import { initSubstitutionTab } from './admin/substitution.admin.js';
 import { initConsultationsTab } from './admin/consultations.admin.js';
 import { initUsersTab } from './admin/users.admin.js';
+import { initNotesTab } from './admin/notes.admin.js';
 import { initTransitions } from '../ui/transitions.ui.js';
 
 async function initAdminPanel() {
@@ -65,6 +66,7 @@ async function initAdminPanel() {
 
             if (target === 'schedule') initScheduleTab(contentArea, profile);
             if (target === 'substitutions') initSubstitutionTab(contentArea, profile);
+            if (target === 'notes') initNotesTab(contentArea, profile);
             if (target === 'consultations') initConsultationsTab(contentArea);
             if (target === 'users' && allowedRoles.includes(profile.role) && profile.role !== 'starosta') {
                 initUsersTab(contentArea);

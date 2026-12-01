@@ -11,28 +11,17 @@ body.theme-glass {
     --glass-blur: blur(40px);
     --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
     
-    /* ИДЕАЛЬНЫЙ ФОН ДЛЯ МЕНЮ: Легкая тонировка + сильный блюр в CSS */
     --menu-bg: rgba(20, 22, 26, 0.4); 
 }
 
 body.theme-glass .glass-panel {
     transition: background 0.25s ease, box-shadow 0.25s ease;
 }
-body.theme-glass .glass-panel:hover {
-    background: rgba(255, 255, 255, 0.15);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
-}
 
-/* === ОПТИМИЗАЦИЯ ДЛЯ ТЕЛЕФОНОВ ===
-   blur(40px) на мобильном GPU — главная причина фризов.
-   Уменьшаем до 12px — визуально «стекло» остаётся, но fps вырастает в разы. */
+/* Убрали :hover вообще, чтобы не было серых пятен при наведении */
+
 @media (max-width: 768px) {
     body.theme-glass {
         --glass-blur: blur(12px);
-    }
-    /* На тачах :hover не срабатывает, но правило парсится — убираем */
-    body.theme-glass .glass-panel:hover {
-        background: var(--glass-bg);
-        box-shadow: var(--glass-shadow);
     }
 }

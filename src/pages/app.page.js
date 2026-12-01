@@ -1,6 +1,5 @@
 /**
  * @file src/pages/app.page.js
- * @description Главная страница приложения. Дирижер: связывает API, Features и UI.
  */
 import { supabase } from '../api/supabase-client.js';
 import { getUserProfile } from '../api/profile.api.js';
@@ -20,7 +19,9 @@ import { renderTimer, updateTimerUI } from '../ui/timer.ui.js';
 import { initTransitions } from '../ui/transitions.ui.js';
 import { renderAppLayout } from '../ui/app-layout.ui.js';
 import { loadWeatherWidget } from '../ui/weather-widget.ui.js';
+import { renderNotesWidget } from '../ui/notes-widget.ui.js';
 import { createScheduleStore } from './app/schedule.store.js';
+import { createNotesStore } from './app/notes.store.js';
 
 async function initApp() {
     initTransitions();
@@ -37,13 +38,10 @@ async function initApp() {
     const appDiv = document.getElementById('app');
     appDiv.innerHTML = '<div style="text-align:center; padding: 50px;">Загрузка...</div>';
 
-    // --- ИНИЦИАЛИЗАЦИЯ АВТОРИЗАЦИИ ---
     const initPage = async (session) => {
         let profile = await getUserProfile(session.user.id);
         
-        // 🔥 СТРАХОВКА: Если профиля нет (например, триггер в БД не сработал)
         if (!profile) {
-            console.warn('Профиль не найден в БД. Создаем временный.');
             profile = {
                 id: session.user.id,
                 email: session.user.email,
@@ -51,15 +49,12 @@ async function initApp() {
                 group_name: session.user.user_metadata?.group_name || '26 АТП-2Бо',
                 settings: {}
             };
-            // Пытаемся создать его в базе, чтобы в следующий раз он уже был
             await supabase.from('profiles').insert([profile]);
         }
 
         const userGroup = profile.group_name || '26 АТП-2Бо';
-        
         applyUserSettings(profile.settings);
 
-        // --- ЛОГИКА СТРИКА ---
         const settings = profile.settings || {};
         const currentStreak = settings.streak || 0;
         const lastVisit = settings.last_streak_timestamp || null;
@@ -84,11 +79,26 @@ async function initApp() {
         let weatherProvider = localStorage.getItem('weatherProvider') || 'open-meteo';
         
         const scheduleStore = createScheduleStore(userGroup);
+        const notesStore = createNotesStore(session.user.id);
+        await notesStore.init();
 
-        // Рендерим каркас
         renderAppLayout(realWeek, formatDateRus(realDateStr));
 
-        // Формат для шапки
+        // БЕЗ ВЫЗОВА updateContent! Пусть виджет сам обновляется
+        const notesWidget = renderNotesWidget(notesStore);
+        
+        const placeNotesWidget = () => {
+            const pcSlot = document.getElementById('notes-widget-pc-slot');
+            const mobileSlot = document.getElementById('notes-widget-mobile-slot');
+            if (window.innerWidth >= 900) {
+                if (notesWidget.parentElement !== pcSlot) pcSlot.appendChild(notesWidget);
+            } else {
+                if (notesWidget.parentElement !== mobileSlot) mobileSlot.appendChild(notesWidget);
+            }
+        };
+        window.addEventListener('resize', placeNotesWidget);
+        placeNotesWidget();
+
         const getHeaderDateString = () => {
             const realStr = `${getDayNameRus(realDay)}, ${formatDateRus(realDateStr)}`;
             const targetDate = getDateForDayAndWeek(selectedDay, weekOffset);
@@ -96,7 +106,6 @@ async function initApp() {
             return `Сегодня: ${realStr}<br><span style="font-size: 10px; opacity: 0.7; font-weight: normal;">Выбран: ${targetStr}</span>`;
         };
 
-        // Синхронизация шапки и календаря
         const updateHeaderAndCalendar = () => {
             const textEl = document.querySelector('.header-date-wrapper .date-text');
             if (textEl) textEl.innerHTML = getHeaderDateString();
@@ -130,9 +139,8 @@ async function initApp() {
             loadWeekData(true);
         };
 
-        // Создаём шапку
         const initialTargetDate = getDateForDayAndWeek(selectedDay, weekOffset);
-        const header = createHeader(getHeaderDateString(), initialTargetDate, profile, handleDateChange, isUpdated);
+        const header = createHeader(getHeaderDateString(), initialTargetDate, profile, handleDateChange, isUpdated, notesStore);
         document.getElementById('header-container').appendChild(header);
         updateHeaderAndCalendar();
 
@@ -155,7 +163,6 @@ async function initApp() {
             return `${m} мин`;
         }
 
-        // Рендер точек (оптимизированный)
         function initDots() {
             dotsContainer.innerHTML = '';
             for (let i = 1; i <= 5; i++) {
@@ -181,10 +188,13 @@ async function initApp() {
             const w = getWeekByOffset(weekOffset);
             const dataCenter = scheduleStore.get(w, selectedDay) || [];
 
+            const expandedSubjects = Array.from(contentEl.querySelectorAll('.schedule-card.expanded .lesson-subject'))
+                .map(el => el.textContent);
+
             const startHeight = contentEl.offsetHeight;
             
             contentEl.innerHTML = '';
-            const newContent = renderSchedule(dataCenter, userGroup);
+            const newContent = renderSchedule(dataCenter, userGroup, notesStore, expandedSubjects);
             
             if (direction > 0) newContent.classList.add('enter-from-right');
             if (direction < 0) newContent.classList.add('enter-from-left');
@@ -213,6 +223,7 @@ async function initApp() {
         }
 
         let isAnimating = false;
+        let hasDragged = false; 
 
         function commitSwipe(newDay, direction = 0) {
             if (isAnimating) return;
@@ -220,14 +231,12 @@ async function initApp() {
             contentEl.classList.add('is-animating');
 
             const outX = direction > 0 ? -60 : (direction < 0 ? 60 : 0);
-            contentEl.style.transition = 'transform 0.15s ease-in, opacity 0.15s ease-in';
+            contentEl.style.transition = 'transform 0.15s ease-in';
             contentEl.style.transform = `translateX(${outX}px) scale(0.95)`;
-            contentEl.style.opacity = '0';
 
             setTimeout(() => {
                 contentEl.style.transition = 'none';
                 contentEl.style.transform = '';
-                contentEl.style.opacity = '';
                 selectedDay = newDay;
                 
                 updateHeaderAndCalendar();
@@ -243,13 +252,16 @@ async function initApp() {
             commitSwipe(day, dir);
         }
 
-        // --- СВАЙПЫ ---
         let startX = 0, startY = 0, currentX = 0, currentY = 0, isDragging = false;
         const threshold = 60;
 
         const onDragStart = (e) => {
             if (isAnimating) return;
+            if (e.target.closest('.lesson-tasks-container') || e.target.closest('.custom-datepicker-wrapper')) return; 
+
             isDragging = true;
+            hasDragged = false;
+            document.body.classList.remove('is-swiping');
             contentEl.classList.add('is-animating');
             if (e.type.includes('mouse')) {
                 startX = e.clientX; startY = e.clientY;
@@ -271,17 +283,17 @@ async function initApp() {
             const diffX = currentX - startX;
             const diffY = currentY - startY;
             
+            if (Math.abs(diffX) > 10 || Math.abs(diffY) > 10) {
+                hasDragged = true;
+                document.body.classList.add('is-swiping');
+            }
+            
             if (Math.abs(diffX) > Math.abs(diffY) && e.cancelable) {
                 e.preventDefault();
             }
 
-            const progress = Math.min(Math.abs(diffX) / 150, 1);
-            const opacity = 1 - progress * 0.5;
-            const scale = 1 - progress * 0.05;
             const translateX = diffX * 0.4;
-            
-            contentEl.style.transform = `translateX(${translateX}px) scale(${scale})`;
-            contentEl.style.opacity = opacity;
+            contentEl.style.transform = `translateX(${translateX}px) scale(1)`; 
         };
 
         const onDragEnd = () => {
@@ -294,13 +306,16 @@ async function initApp() {
             } else if (diff < -threshold) {
                 commitSwipe(getNextDay(selectedDay), 1);
             } else {
-                contentEl.style.transition = 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease';
+                contentEl.style.transition = 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)';
                 contentEl.style.transform = '';
-                contentEl.style.opacity = '';
                 setTimeout(() => {
                     contentEl.style.transition = '';
                     contentEl.classList.remove('is-animating');
                 }, 300);
+            }
+
+            if (hasDragged) {
+                setTimeout(() => document.body.classList.remove('is-swiping'), 100);
             }
         };
 
@@ -312,7 +327,6 @@ async function initApp() {
         viewport.addEventListener('touchmove', onDragMove, { passive: false });
         window.addEventListener('touchend', onDragEnd);
 
-        // --- ЗАГРУЗКА НЕДЕЛИ ---
         async function loadWeekData(animateDown = false) {
             const currentWeekNum = getWeekByOffset(weekOffset);
             if (weekLabelEl) weekLabelEl.textContent = `${currentWeekNum} неделя`;
@@ -343,7 +357,6 @@ async function initApp() {
             updateContent(0);
         }
 
-        // --- УМНЫЙ ТАЙМЕР ---
         const updateTimer = () => {
             const currentNow = getNow();
             const bells = getBellsForGroup(userGroup);
@@ -366,7 +379,6 @@ async function initApp() {
                 return;
             }
 
-            // Ищем ближайший день с парами
             let searchDay = selectedDay;
             let searchWeekOffset = weekOffset;
             let foundLesson = null;
@@ -422,7 +434,6 @@ async function initApp() {
             });
         };
 
-        // Пауза таймера при скрытой вкладке
         let timerIntervalId = null;
         const startTimer = () => {
             if (timerIntervalId) return;
@@ -445,7 +456,6 @@ async function initApp() {
         document.addEventListener('visibilitychange', onVisibilityChange);
         startTimer();
 
-        // Переключение недель
         document.getElementById('btn-prev-week').addEventListener('click', () => {
             weekOffset -= 1;
             updateHeaderAndCalendar();
@@ -458,7 +468,6 @@ async function initApp() {
             loadWeekData(true); 
         });
 
-        // Первичная загрузка
         initDots();
         await loadWeekData(false);
         
@@ -466,7 +475,6 @@ async function initApp() {
             document.getElementById('timer-container').appendChild(renderTimer(getDayShortRus(selectedDay)));
         }
 
-        // Кнопка "Ближайший"
         document.getElementById('btn-today')?.addEventListener('click', (e) => {
             e.stopPropagation();
             const smartView = getSmartViewState(userGroup);
@@ -476,7 +484,6 @@ async function initApp() {
             loadWeekData(true);
         });
 
-        // Погода
         await loadWeatherWidget(weatherProvider);
     };
 

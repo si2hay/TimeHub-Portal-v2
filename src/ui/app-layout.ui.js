@@ -37,6 +37,8 @@ export function renderAppLayout(realWeek, realDateStr) {
                     </div>
 
                     <div id="timer-container"></div>
+                    <!-- Слот для ПК -->
+                    <div id="notes-widget-pc-slot"></div>
                 </aside>
 
                 <!-- ПРАВАЯ КОЛОНКА -->
@@ -45,6 +47,9 @@ export function renderAppLayout(realWeek, realDateStr) {
                         <div class="schedule-content-wrap" id="schedule-content"></div>
                     </div>
                     <div class="schedule-dots" id="schedule-dots"></div>
+                    
+                    <!-- Слот для Мобилки -->
+                    <div id="notes-widget-mobile-slot"></div>
                 </section>
                 
             </div>

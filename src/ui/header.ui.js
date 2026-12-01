@@ -1,7 +1,6 @@
 /**
  * @file src/ui/header.ui.js
  * @description Шапка приложения с кликабельной датой и красивым стриком.
- * Логотип импортируется из src/assets — путь корректно разрешается Vite при сборке.
  */
 import { createOffcanvas } from './offcanvas.ui.js';
 import { createDatepicker } from './custom-datepicker.ui.js';
@@ -17,11 +16,10 @@ function getStreakText(n) {
     return `${n} дней`;
 }
 
-export function createHeader(dateString, initialDate, profile, onDateChange, isStreakUpdated = false) {
+export function createHeader(dateString, initialDate, profile, onDateChange, isStreakUpdated = false, notesStore = null) {
     const header = document.createElement('header');
     header.className = 'app-header glass-panel';
 
-    const base = import.meta.env.BASE_URL;
     const email = profile?.email || 'user@mail.ru';
     const settings = profile?.settings || {};
     const streakCount = settings.streak || 0;
@@ -64,7 +62,7 @@ export function createHeader(dateString, initialDate, profile, onDateChange, isS
         <div class="header-date-wrapper" id="header-date-wrapper"></div>
     `;
 
-    const offcanvas = createOffcanvas(profile);
+    const offcanvas = createOffcanvas(profile, notesStore);
     header.querySelector('#logo-trigger').addEventListener('click', offcanvas.open);
 
     const streakBtn = header.querySelector('#streak-btn');

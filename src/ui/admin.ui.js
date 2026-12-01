@@ -8,9 +8,7 @@ export function renderAdminLayout(adminEmail, role, onLogout) {
     const container = document.createElement('div');
     container.className = 'admin-layout';
 
-    // Показываем вкладку "Пользователи" только Админу и SAP
     const showUsersTab = (role === 'admin' || role === 'sap');
-    // Консультации тоже только для админа и SAP
     const showConsultsTab = (role === 'admin' || role === 'sap');
 
     container.innerHTML = `
@@ -23,6 +21,7 @@ export function renderAdminLayout(adminEmail, role, onLogout) {
             <nav class="admin-nav">
                 <button class="admin-tab active" data-target="schedule">📅 Расписание</button>
                 <button class="admin-tab" data-target="substitutions">⚡ Замены</button>
+                <button class="admin-tab" data-target="notes">📝 Задачи</button>
                 ${showConsultsTab ? `<button class="admin-tab" data-target="consultations">🎓 Консультации</button>` : ''}
                 ${showUsersTab ? `<button class="admin-tab" data-target="users">👥 Пользователи</button>` : ''}
             </nav>

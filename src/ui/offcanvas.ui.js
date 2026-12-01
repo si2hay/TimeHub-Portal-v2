@@ -8,9 +8,10 @@ import { setupHoldLogout } from './offcanvas/logout.ui.js';
 import { setupSwipeToClose } from './offcanvas/swipe.ui.js';
 import { loadConsults, preloadConsults, applyConsultsToContainer, showConsultsSkeleton } from './offcanvas/consults.ui.js';
 import { renderFullScheduleSkeleton, loadFullScheduleData, renderFullScheduleContent } from './offcanvas/full-schedule.ui.js';
+import { renderAllNotesModal } from './offcanvas/all-notes.ui.js';
 import { escapeHTML } from '../features/sanitize.utils.js';
 
-export function createOffcanvas(profile) {
+export function createOffcanvas(profile, notesStore) {
     const tg = window.Telegram?.WebApp;
     const base = import.meta.env.BASE_URL;
     const userRole = profile?.role || 'student';
@@ -42,12 +43,20 @@ export function createOffcanvas(profile) {
                     <div class="sidebar-role">${escapeHTML(userRole.toUpperCase())}</div>
                 </div>
                 ${(userRole === 'admin' || userRole === 'sap' || userRole === 'starosta') ? `
-                    <a href="${base}pages/admin.html" class="btn btn-primary btn-full btn-admin">Перейти в Админ-панель</a>
+                    <a href="${base}pages/admin.html" class="btn btn-admin btn-full" style="margin-bottom: 15px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; flex-shrink: 0;"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
+                        Перейти в Админ-панель
+                    </a>
                 ` : ''}
                 
-                <button class="btn btn-primary btn-full" id="btn-full-schedule" style="margin-bottom: 15px;">
+                <button class="btn btn-ghost btn-full" id="btn-full-schedule" style="margin-bottom: 10px;">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; flex-shrink: 0;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                     Расписание на 2 недели
+                </button>
+
+                <button class="btn btn-ghost btn-full" id="btn-all-notes" style="margin-bottom: 15px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px; flex-shrink: 0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    Все мои заметки
                 </button>
 
                 <div class="sidebar-section-title">СПРАВОЧНИК</div>
@@ -221,15 +230,19 @@ export function createOffcanvas(profile) {
                     <h3>${escapeHTML(title)}</h3>
                     <button class="icon-btn" onclick="document.getElementById('global-modal').classList.remove('active')">✖</button>
                 </div>
-                <div class="modal-body">${contentHTML}</div>
+                <div class="modal-body"></div>
             </div>
         `;
+        if (contentHTML) {
+            modal.querySelector('.modal-body').innerHTML = contentHTML;
+        }
         modal.classList.add('active');
+        return modal.querySelector('.modal-body');
     };
 
+    // Кнопка "Расписание на 2 недели"
     offcanvas.querySelector('#btn-full-schedule').addEventListener('click', async () => {
-        showModal('Расписание на 2 недели', '');
-        const modalBody = document.querySelector('#global-modal .modal-body');
+        const modalBody = showModal('Расписание на 2 недели');
         modalBody.appendChild(renderFullScheduleSkeleton());
 
         try {
@@ -239,6 +252,27 @@ export function createOffcanvas(profile) {
         } catch (err) {
             modalBody.innerHTML = '<div style="color: #ef4444; text-align: center;">Ошибка загрузки расписания.</div>';
         }
+    });
+
+    // Кнопка "Все мои заметки"
+    offcanvas.querySelector('#btn-all-notes').addEventListener('click', () => {
+        if (!notesStore) return;
+        const modalBody = showModal('Все заметки и задачи');
+        const allNotesContent = renderAllNotesModal(notesStore);
+        modalBody.appendChild(allNotesContent);
+        
+        // При закрытии модалки очищаем слушатели, если они есть
+        const closeBtn = document.querySelector('#global-modal .modal-header button');
+        const cleanup = () => {
+            if (allNotesContent.cleanup) allNotesContent.cleanup();
+            closeBtn.removeEventListener('click', cleanup);
+            document.getElementById('global-modal').removeEventListener('click', onOverlayClick);
+        };
+        const onOverlayClick = (e) => {
+            if (e.target === document.getElementById('global-modal')) cleanup();
+        };
+        closeBtn.addEventListener('click', cleanup);
+        document.getElementById('global-modal').addEventListener('click', onOverlayClick);
     });
 
     setupSwipeToClose(offcanvas, overlay, close);

@@ -1,7 +1,6 @@
 /**
  * @file src/ui/custom-datepicker.ui.js
  * @description Кастомный календарь с номерами учебных недель.
- * Использует глобальный обработчик клика для предотвращения утечек памяти.
  */
 import { getWeekForDate } from '../features/date.logic.js';
 
@@ -11,10 +10,9 @@ document.addEventListener('click', (e) => {
         const wrapper = dropdown.closest('.custom-datepicker-wrapper');
         if (wrapper && !wrapper.contains(e.target)) {
             dropdown.classList.remove('open');
-            // Снимаем allow-overflow
             let p = wrapper.parentElement;
             while (p) {
-                if (p.classList.contains('settings-group') || p.classList.contains('settings-inner') || p.classList.contains('settings-content')) {
+                if (p.classList.contains('allow-overflow')) {
                     p.classList.remove('allow-overflow');
                 }
                 p = p.parentElement;
@@ -23,7 +21,7 @@ document.addEventListener('click', (e) => {
     });
 });
 
-export function createDatepicker(initialDate, onChange, inputId = 'custom-date-input', align = 'left') {
+export function createDatepicker(initialDate, onChange, inputId = 'custom-date-input', align = 'left', allowClear = false) {
     const container = document.createElement('div');
     container.className = 'custom-datepicker-wrapper';
 
@@ -48,6 +46,7 @@ export function createDatepicker(initialDate, onChange, inputId = 'custom-date-i
                 <span class="dp-month-year"></span>
                 <button class="dp-nav-btn next">▶</button>
             </div>
+            ${allowClear ? `<div class="dp-clear-btn">✖ Очистить дату</div>` : ''}
             <div class="dp-weekdays">
                 <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
             </div>
@@ -62,11 +61,13 @@ export function createDatepicker(initialDate, onChange, inputId = 'custom-date-i
     
     if (align === 'right') dropdown.classList.add('align-right');
 
+    // Пробиваем overflow у всех родителей, чтобы календарь не обрезался
     const toggleParentStyles = (isOpen) => {
         let el = container.parentElement;
         while (el) {
-            if (el.classList.contains('settings-group')) el.classList.toggle('allow-overflow', isOpen);
-            if (el.classList.contains('settings-inner') || el.classList.contains('settings-content')) el.classList.toggle('allow-overflow', isOpen);
+            if (el.tagName !== 'BODY' && el.tagName !== 'HTML') {
+                el.classList.toggle('allow-overflow', isOpen);
+            }
             el = el.parentElement;
         }
     };
@@ -75,6 +76,7 @@ export function createDatepicker(initialDate, onChange, inputId = 'custom-date-i
     const daysContainer = uiDiv.querySelector('.dp-days');
 
     function formatDate(date) {
+        if (!date) return 'Выберите дату';
         const d = String(date.getDate()).padStart(2, '0');
         const m = String(date.getMonth() + 1).padStart(2, '0');
         const y = date.getFullYear();
@@ -135,11 +137,11 @@ export function createDatepicker(initialDate, onChange, inputId = 'custom-date-i
 
         daysContainer.querySelectorAll('.dp-day[data-clickable="true"]').forEach(el => {
             el.addEventListener('click', (e) => {
+                e.stopPropagation(); 
                 const target = e.target.closest('.dp-day');
                 const dateStr = target.dataset.date;
                 selectedDate = new Date(dateStr);
                 hiddenInput.value = dateStr;
-                
                 textEl.textContent = formatDate(selectedDate);
                 
                 closeDropdown();
@@ -155,9 +157,7 @@ export function createDatepicker(initialDate, onChange, inputId = 'custom-date-i
                 d.classList.remove('open');
                 let p = d.parentElement;
                 while (p) {
-                    if (p.classList.contains('settings-group') || p.classList.contains('settings-inner') || p.classList.contains('settings-content')) {
-                        p.classList.remove('allow-overflow');
-                    }
+                    if (p.classList.contains('allow-overflow')) p.classList.remove('allow-overflow');
                     p = p.parentElement;
                 }
             }
@@ -179,6 +179,16 @@ export function createDatepicker(initialDate, onChange, inputId = 'custom-date-i
         else openDropdown();
     });
 
+    if (allowClear) {
+        uiDiv.querySelector('.dp-clear-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            hiddenInput.value = '';
+            textEl.textContent = 'Выберите дату';
+            closeDropdown();
+            if (onChange) onChange(null);
+        });
+    }
+
     uiDiv.querySelector('.prev').addEventListener('click', (e) => {
         e.stopPropagation();
         currentDate.setMonth(currentDate.getMonth() - 1);
@@ -192,7 +202,11 @@ export function createDatepicker(initialDate, onChange, inputId = 'custom-date-i
     });
 
     container.updateDate = (newDateStr) => {
-        if (!newDateStr) return;
+        if (!newDateStr) {
+            hiddenInput.value = '';
+            textEl.textContent = 'Выберите дату';
+            return;
+        }
         selectedDate = new Date(newDateStr);
         currentDate = new Date(newDateStr);
         hiddenInput.value = newDateStr;
