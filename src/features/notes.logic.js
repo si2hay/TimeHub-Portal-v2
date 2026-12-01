@@ -56,11 +56,28 @@ export function sortFreeNotes(notes) {
     });
 }
 
-// ТЕПЕРЬ БЕЗ ФИЛЬТРА ПО ДНЯМ — ПОКАЗЫВАЕМ ВСЕ
-export function getUpcomingDeadlines(tasks, isDone) {
-    return tasks
-        .filter(t => t.deadline && !isDone(t))
-        .sort((a, b) => a.deadline.localeCompare(b.deadline));
+/**
+ * Возвращает ВСЕ незавершённые задачи по предметам.
+ * Сначала те, что с дедлайном (от ближайшего), потом без дедлайна.
+ */
+export function getUnfinishedTasks(tasks, isDone) {
+    const unfinished = tasks.filter(t => !isDone(t));
+    
+    return unfinished.sort((a, b) => {
+        const hasDa = a.deadline ? 1 : 0;
+        const hasDb = b.deadline ? 1 : 0;
+        
+        // С дедлайном всегда выше
+        if (hasDa !== hasDb) return hasDb - hasDa;
+        
+        // Если оба с дедлайном — сортируем по дате
+        if (a.deadline && b.deadline) {
+            return a.deadline.localeCompare(b.deadline);
+        }
+        
+        // Если оба без дедлайна — по дате создания
+        return (b.created_at || '').localeCompare(a.created_at || '');
+    });
 }
 
 export function countUndone(notes, isDone) {

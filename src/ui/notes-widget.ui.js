@@ -3,7 +3,7 @@
  * @description Виджет заметок и ближайших дедлайнов.
  */
 import { escapeHTML } from '../features/sanitize.utils.js';
-import { getUpcomingDeadlines } from '../features/notes.logic.js';
+import { getUnfinishedTasks } from '../features/notes.logic.js';
 import { createDeadlineEditor } from './notes-utils.ui.js';
 
 /**
@@ -22,7 +22,6 @@ export function renderNotesWidgetSkeleton() {
             <div class="skeleton-block" style="width: 100%; height: 40px; border-radius: 6px;"></div>
         </div>
     `;
-    // Превращаем заголовки в skeleton-block для анимации
     const title = container.querySelector('.notes-section-title');
     if (title) title.classList.add('skeleton-block');
     
@@ -64,26 +63,32 @@ export function renderNotesWidget(store) {
     const renderUpcoming = () => {
         const tasks = store.getAllTasks();
         const isDone = (n) => store.isDone(n);
-        const upcoming = getUpcomingDeadlines(tasks, isDone);
+        
+        // Берем ВСЕ незавершенные задачи
+        const unfinishedTasks = getUnfinishedTasks(tasks, isDone);
 
-        if (upcoming.length === 0) {
+        if (unfinishedTasks.length === 0) {
             upcomingSection.style.display = 'none';
             return;
         }
         upcomingSection.style.display = 'block';
 
         upcomingSection.innerHTML = `
-            <div class="notes-section-title">📅 Дедлайны</div>
+            <div class="notes-section-title">📝 Задачи по предметам</div>
             <div class="upcoming-list"></div>
         `;
 
         const list = upcomingSection.querySelector('.upcoming-list');
         
-        upcoming.forEach(t => {
+        unfinishedTasks.forEach(t => {
             const item = document.createElement('div');
             item.className = 'upcoming-item animate-in';
+            
+            // Показываем бейдж группы, если задача групповая
+            const groupBadge = t.scope === 'group' ? `<span class="task-group-badge">👥 Группа</span>` : '';
+
             item.innerHTML = `
-                <div class="upcoming-subject">${escapeHTML(t.subject)}</div>
+                <div class="upcoming-subject">${escapeHTML(t.subject)} ${groupBadge}</div>
                 <div class="upcoming-text">${escapeHTML(t.text)}</div>
                 <div class="task-deadline-slot"></div>
             `;
