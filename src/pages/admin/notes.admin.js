@@ -3,7 +3,7 @@
  * @description Логика вкладки "Задачи" в админке.
  */
 import { getAllNotes, createNote, deleteNote } from '../../api/notes.api.js';
-import { renderNotesEditor, renderAdminNotesList } from '../../ui/admin-notes.ui.js';
+import { renderNotesEditor, renderAdminNotesList, renderAdminNotesSkeleton } from '../../ui/admin-notes.ui.js';
 import { getTodayDateString } from '../../features/date.logic.js';
 
 export async function initNotesTab(contentArea, profile) {
@@ -12,7 +12,6 @@ export async function initNotesTab(contentArea, profile) {
     const editor = renderNotesEditor(profile);
     contentArea.appendChild(editor);
 
-    // ИСПРАВЛЕНО: Берем значение из скрытого селекта (у него есть id) и скрытого инпута даты
     const groupSelect = editor.querySelector('#admin-note-group');
     const dateInput = editor.querySelector('#admin-note-date-hidden');
     const subjectInput = editor.querySelector('#admin-notes-subject');
@@ -23,9 +22,16 @@ export async function initNotesTab(contentArea, profile) {
     let allNotes = [];
 
     const loadNotes = async () => {
+        // Ставим таймер на 150мс, чтобы скелетон не мигал, если интернет быстрый
+        const skeletonTimer = setTimeout(() => {
+            renderAdminNotesSkeleton();
+        }, 150);
+
         // RLS сам отфильтрует: админ видит всё, староста только свою группу
         allNotes = await getAllNotes();
         
+        clearTimeout(skeletonTimer);
+
         // Оставляем только групповые
         const groupNotes = allNotes.filter(n => n.scope === 'group');
         
@@ -81,26 +87,23 @@ export async function initNotesTab(contentArea, profile) {
         addBtn.textContent = 'Добавить задачу';
 
         if (res.success) {
-            // Очищаем поля
             textInput.value = '';
             subjectInput.value = '';
             
-            // Сбрасываем дату на сегодня
             if (datePickerWrapper && datePickerWrapper.updateDate) {
                 datePickerWrapper.updateDate(getTodayDateString());
             }
             
-            // Перезагружаем список
             loadNotes();
         } else {
             alert('Ошибка: ' + (res.error?.message || 'не удалось создать'));
         }
     });
 
-    // Добавляем поддержку Enter для быстрого добавления
     textInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') addBtn.click();
     });
 
+    // Запускаем загрузку со скелетоном
     loadNotes();
 }

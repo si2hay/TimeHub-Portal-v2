@@ -63,7 +63,6 @@ export function renderNotesEditor(profile) {
     `;
 
     const groupContainer = container.querySelector('#admin-notes-group');
-    // Делаем ID селекта admin-note-group
     const groupSelect = createSearchableSelect(availableGroups, availableGroups[0], 'Группа', 'admin-note-group');
     groupContainer.appendChild(groupSelect);
     if (isStarosta) {
@@ -72,11 +71,32 @@ export function renderNotesEditor(profile) {
     }
 
     const dateContainer = container.querySelector('#admin-notes-date');
-    // Передаем уникальный ID для скрытого инпута: admin-note-date-hidden
     const datePicker = createDatepicker(getTodayDateString(), null, 'admin-note-date-hidden');
     dateContainer.appendChild(datePicker);
 
     return container;
+}
+
+/**
+ * Рендерит скелетоны для списка задач в админке.
+ */
+export function renderAdminNotesSkeleton() {
+    const list = document.getElementById('admin-notes-list');
+    if (!list) return;
+    
+    // Создаем 3 заглушки
+    list.innerHTML = Array(3).fill(0).map(() => `
+        <div class="admin-note-item skeleton-card" style="pointer-events: none; border-color: rgba(255,255,255,0.05);">
+            <div class="admin-note-content">
+                <div class="admin-note-top">
+                    <div class="skeleton-block" style="width: 120px; height: 18px;"></div>
+                    <div class="skeleton-block" style="width: 60px; height: 16px;"></div>
+                </div>
+                <div class="skeleton-block" style="width: 80%; height: 16px; margin-top: 8px;"></div>
+                <div class="skeleton-block" style="width: 100px; height: 14px; margin-top: 8px;"></div>
+            </div>
+        </div>
+    `).join('');
 }
 
 export function renderAdminNotesList(notes, onDelete) {

@@ -1,7 +1,6 @@
 /**
  * @file styles/components/button.css
  * @description Единая система кнопок (адаптивная, стеклянная).
- * Исправлено переполнение текста при большом размере шрифта (white-space: normal).
  */
 
 .btn {
@@ -22,7 +21,6 @@
     box-sizing: border-box;
     outline: none;
     
-    /* ФИКС: Разрешаем перенос строк, чтобы длинный текст не вылезал */
     white-space: normal;
     text-align: center;
     word-break: break-word;
@@ -110,7 +108,9 @@
 
 .btn-full { width: 100%; }
 
-/* === ЭФФЕКТ "ЖИДКОСТИ" (ВОЛНА) ДЛЯ УДЕРЖАНИЯ === */
+/* =========================================
+   ЭФФЕКТ "ЖИДКОСТИ" (ВОЛНА) ДЛЯ УДЕРЖАНИЯ
+   ========================================= */
 .btn-hold-action {
     position: relative;
     overflow: hidden;
@@ -118,8 +118,8 @@
     user-select: none;
     z-index: 1;
     
-    /* Время анимации по умолчанию (для выхода 0.8с) */
-    --hold-duration: 0.8s;
+    /* Время анимации по умолчанию, JS перезапишет его */
+    --hold-duration: 3000ms;
     
     /* Базовые цвета (как у btn-danger) */
     background-color: rgba(239, 68, 68, 0.1) !important;
@@ -129,37 +129,30 @@
     transition: color 0.2s ease, border-color 0.2s ease !important;
 }
 
-/* Дополнительный класс для долгого удержания (3 секунды) */
-.btn-hold-long {
-    --hold-duration: 3s;
-}
-
-/* Слой 1: Основная жидкость */
+/* Слой 1: Основная жидкость (темная) */
 .btn-hold-action::before {
     content: '';
     position: absolute;
-    left: -50%;
-    bottom: -5px;
-    width: 200%;
+    left: -10%;
+    bottom: 0;
+    width: 120%;
     height: 0%;
     background: #ef4444;
-    z-index: -1;
+    z-index: -2;
     border-radius: 50% 50% 0 0 / 20px 20px 0 0; 
-    transition: height var(--hold-duration) linear, border-radius var(--hold-duration) ease;
 }
 
-/* Слой 2: Переливающаяся волна (полупрозрачная) */
+/* Слой 2: Волна спереди (полупрозрачная) */
 .btn-hold-action::after {
     content: '';
     position: absolute;
-    left: -50%;
-    bottom: -5px;
-    width: 200%;
+    left: -10%;
+    bottom: 0;
+    width: 120%;
     height: 0%;
-    background: rgba(239, 68, 68, 0.5);
+    background: rgba(255, 255, 255, 0.2);
     z-index: -1;
     border-radius: 50% 50% 0 0 / 30px 30px 0 0;
-    transition: height var(--hold-duration) linear, border-radius var(--hold-duration) ease;
 }
 
 /* Когда зажали кнопку */
@@ -168,28 +161,42 @@
     border-color: #ef4444 !important;
 }
 
+/* Анимация наливания и покачивания */
 .btn-hold-action.is-holding::before {
-    height: 150%;
-    border-radius: 0;
-    animation: liquid-wobble 0.6s infinite alternate ease-in-out;
+    animation: 
+        liquid-fill var(--hold-duration) linear forwards,
+        liquid-wobble 0.8s infinite alternate ease-in-out;
 }
 
 .btn-hold-action.is-holding::after {
-    height: 150%;
-    border-radius: 0;
-    animation: liquid-wobble-reverse 0.8s infinite alternate ease-in-out;
+    animation: 
+        liquid-fill var(--hold-duration) linear forwards,
+        liquid-wobble-reverse 1s infinite alternate ease-in-out;
 }
 
-/* Анимации покачивания жидкости */
+/* Ключевые кадры для наливания */
+@keyframes liquid-fill {
+    0% { 
+        height: 0%; 
+        border-radius: 50% 50% 0 0 / 20px 20px 0 0; 
+    }
+    100% { 
+        height: 150%; 
+        border-radius: 0; 
+    }
+}
+
+/* Ключевые кадры для покачивания жидкости */
 @keyframes liquid-wobble {
-    0% { transform: translateX(-2%) rotate(1.5deg); }
-    100% { transform: translateX(2%) rotate(-1.5deg); }
+    0% { transform: translateX(-4%) rotate(2deg); }
+    100% { transform: translateX(4%) rotate(-2deg); }
 }
 
 @keyframes liquid-wobble-reverse {
-    0% { transform: translateX(2%) rotate(-1deg); }
-    100% { transform: translateX(-2%) rotate(1deg); }
+    0% { transform: translateX(4%) rotate(-1.5deg); }
+    100% { transform: translateX(-4%) rotate(1.5deg); }
 }
+
 /* Кнопка Админ-панели (выделяется на фоне остальных) */
 .btn-admin {
     background: linear-gradient(135deg, #8b5cf6, #6d28d9);

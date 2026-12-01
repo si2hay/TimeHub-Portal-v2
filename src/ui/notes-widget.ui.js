@@ -6,6 +6,29 @@ import { escapeHTML } from '../features/sanitize.utils.js';
 import { getUpcomingDeadlines } from '../features/notes.logic.js';
 import { createDeadlineEditor } from './notes-utils.ui.js';
 
+/**
+ * Скелетон для виджета заметок (если данные еще грузятся).
+ */
+export function renderNotesWidgetSkeleton() {
+    const container = document.createElement('div');
+    container.className = 'notes-widget glass-panel';
+    container.innerHTML = `
+        <div class="notes-header">
+            <h3>Заметки</h3>
+        </div>
+        <div class="notes-body-wrapper">
+            <div class="notes-section-title" style="width: 100px; height: 14px; background: rgba(255,255,255,0.05); border-radius: 4px; margin-bottom: 12px;" class="skeleton-block"></div>
+            <div class="skeleton-block" style="width: 100%; height: 40px; margin-bottom: 8px; border-radius: 6px;"></div>
+            <div class="skeleton-block" style="width: 100%; height: 40px; border-radius: 6px;"></div>
+        </div>
+    `;
+    // Превращаем заголовки в skeleton-block для анимации
+    const title = container.querySelector('.notes-section-title');
+    if (title) title.classList.add('skeleton-block');
+    
+    return container;
+}
+
 export function renderNotesWidget(store) {
     const container = document.createElement('div');
     container.className = 'notes-widget glass-panel';
