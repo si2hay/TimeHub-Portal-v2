@@ -37,7 +37,7 @@
 }
 
 .sub-list-header { padding: 0 10px 10px 10px; font-size: calc(12px * var(--font-scale)); color: var(--text-muted); text-transform: uppercase; border-bottom: 1px solid var(--border-color); margin-bottom: 10px; }
-.sub-edit-row { background: rgba(0, 0, 0, 0.4); padding: 10px; border-radius: var(--border-radius); border: 1px solid var(--border-color); margin-bottom: 8px; transition: all 0.2s; position: relative; }
+.sub-edit-row { background: rgba(0, 0, 0, 0.4); padding: 10px; border-radius: var(--border-radius); border: 1px solid var(--border-color); margin-bottom: 8px; transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s; position: relative; }
 
 /* Выделение измененных замен */
 .sub-edit-row.is-changed { border: 2px solid #ef4444 !important; box-shadow: 0 0 15px rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.15) !important; }

@@ -1,7 +1,6 @@
 /**
  * @file styles/components/notes.css
  * @description Стили для задач, виджета и модалки. Идеальные анимации.
- * Обновлено: виджет заметок теперь имеет max-height и внутренний скролл.
  */
 
 /* =========================================
@@ -27,7 +26,6 @@
 }
 .schedule-card.expanded .lesson-tasks-wrapper { grid-template-rows: 1fr; border-top: 1px solid var(--border-color); }
 
-/* ФИКС: РАЗРЕШАЕМ КАЛЕНДАРЮ И СЕЛЕКТАМ ВЫЛЕЗАТЬ ЗА ПРЕДЕЛЫ */
 .lesson-tasks-wrapper.allow-overflow,
 .lesson-tasks-container.allow-overflow,
 .tasks-list.allow-overflow,
@@ -98,7 +96,6 @@
     background: rgba(0, 98, 177, 0.12);
 }
 
-/* БЕЙДЖ ГРУППОВОЙ ЗАДАЧИ */
 .task-group-badge {
     font-size: calc(10px * var(--font-scale));
     background: rgba(0, 98, 177, 0.2);
@@ -115,7 +112,7 @@
 
 .task-checkbox-wrapper { position: relative; width: 18px; height: 18px; flex-shrink: 0; cursor: pointer; }
 .task-checkbox-wrapper input { position: absolute; opacity: 0; width: 0; height: 0; }
-.task-checkbox { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 2px solid var(--text-muted); border-radius: 4px; transition: all 0.2s; }
+.task-checkbox { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 2px solid var(--text-muted); border-radius: 4px; transition: background-color 0.2s, border-color 0.2s; }
 .task-checkbox-wrapper input:checked + .task-checkbox { background: var(--accent-color); border-color: var(--accent-color); }
 .task-checkbox-wrapper input:checked + .task-checkbox::after { content: '✔'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #fff; font-size: 12px; font-weight: bold; }
 
@@ -132,7 +129,7 @@
     word-break: break-word; 
     user-select: text; 
     -webkit-user-select: text; 
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); 
+    transition: background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-bottom-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1); 
 }
 .task-text:hover {
     background: rgba(255, 255, 255, 0.05);
@@ -161,7 +158,7 @@
 .badge-soon { background: rgba(16, 185, 129, 0.2) !important; color: #10b981 !important; }
 .badge-normal { background: rgba(255, 255, 255, 0.1) !important; color: var(--text-muted) !important; }
 
-.task-del-btn { background: none; border: none; color: var(--text-muted); font-size: 16px; cursor: pointer; padding: 4px; opacity: 0.5; transition: all 0.2s; }
+.task-del-btn { background: none; border: none; color: var(--text-muted); font-size: 16px; cursor: pointer; padding: 4px; opacity: 0.5; transition: color 0.2s, opacity 0.2s, transform 0.2s; }
 .task-del-btn:hover { color: #ef4444; opacity: 1; transform: scale(1.1); }
 
 .task-add-form { display: flex; gap: 8px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.05); flex-wrap: wrap; }
@@ -176,14 +173,13 @@
    ВИДЖЕТ ЗАМЕТОК
    ========================================= */
 .notes-widget {
-    display: flex; flex-direction: column; padding: 20px; margin-bottom: 20px;
+    display: flex; flex-direction: column; padding: 20px;
     box-shadow: var(--glass-shadow); border-radius: var(--border-radius);
     background: var(--glass-bg); border: 1px solid var(--glass-border);
 }
 
 .notes-header h3 { margin: 0 0 15px 0; font-size: calc(18px * var(--font-scale)); color: var(--text-main); }
 
-/* ФИКС: тело виджета теперь имеет ограничение по высоте и скролл */
 .notes-body-wrapper { 
     display: flex; 
     flex-direction: column; 
@@ -199,17 +195,9 @@
     scrollbar-color: var(--accent-color) transparent;
 }
 
-.notes-body-wrapper::-webkit-scrollbar {
-    width: 4px;
-}
-.notes-body-wrapper::-webkit-scrollbar-track {
-    background: transparent;
-}
-.notes-body-wrapper::-webkit-scrollbar-thumb {
-    background: var(--accent-color);
-    border-radius: 2px;
-    opacity: 0.7;
-}
+.notes-body-wrapper::-webkit-scrollbar { width: 4px; }
+.notes-body-wrapper::-webkit-scrollbar-track { background: transparent; }
+.notes-body-wrapper::-webkit-scrollbar-thumb { background: var(--accent-color); border-radius: 2px; opacity: 0.7; }
 
 .notes-section { display: flex; flex-direction: column; }
 .notes-section-title { font-size: calc(13px * var(--font-scale)); color: var(--accent-color); font-weight: bold; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
@@ -230,22 +218,10 @@
     max-height: 150px; overflow: hidden;
 }
 
-.notes-empty-container {
-    max-height: 0;
-    opacity: 0;
-    overflow: hidden;
-    transition: max-height 0.3s ease, opacity 0.3s ease;
-}
-.notes-empty-container.is-visible {
-    max-height: 200px;
-    opacity: 1;
-}
+.notes-empty-container { max-height: 0; opacity: 0; overflow: hidden; transition: max-height 0.3s ease, opacity 0.3s ease; }
+.notes-empty-container.is-visible { max-height: 200px; opacity: 1; }
 
-.notes-empty {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; padding: 20px; color: var(--text-muted);
-    font-size: calc(13px * var(--font-scale)); font-style: italic;
-}
+.notes-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; color: var(--text-muted); font-size: calc(13px * var(--font-scale)); font-style: italic; }
 
 .notes-footer { display: flex; gap: 8px; align-items: center; border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 15px; }
 .notes-footer .task-input { min-width: 0; }
@@ -260,182 +236,50 @@
 .all-notes-list .task-item { margin-bottom: 6px; }
 
 /* =========================================
-   АДМИНКА ЗАДАЧ (Форма и Карточки)
+   АДМИНКА ЗАДАЧ
    ========================================= */
-.admin-notes-editor {
-    display: flex;
-    flex-direction: column;
-    gap: 30px;
-    max-width: 800px;
-}
-
-.admin-notes-form {
-    padding: 25px;
-    border-radius: var(--border-radius);
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-}
-
-.form-header {
-    margin-bottom: 20px;
-}
-
-.form-header h3 {
-    margin: 0 0 5px 0;
-    color: var(--accent-color);
-    font-size: calc(20px * var(--font-scale));
-}
-
-.form-header p {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: calc(13px * var(--font-scale));
-}
-
-.form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-    margin-bottom: 15px;
-}
-
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.form-group label {
-    font-size: calc(12px * var(--font-scale));
-    color: var(--text-muted);
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-/* Карточки в списке */
-.admin-notes-list-container h3 {
-    font-size: calc(18px * var(--font-scale));
-    margin-bottom: 15px;
-    color: var(--text-main);
-}
-
-.admin-notes-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
+.admin-notes-editor { display: flex; flex-direction: column; gap: 30px; max-width: 800px; }
+.admin-notes-form { padding: 25px; border-radius: var(--border-radius); background: var(--glass-bg); border: 1px solid var(--glass-border); }
+.form-header { margin-bottom: 20px; }
+.form-header h3 { margin: 0 0 5px 0; color: var(--accent-color); font-size: calc(20px * var(--font-scale)); }
+.form-header p { margin: 0; color: var(--text-muted); font-size: calc(13px * var(--font-scale)); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: calc(12px * var(--font-scale)); color: var(--text-muted); font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
+.admin-notes-list-container h3 { font-size: calc(18px * var(--font-scale)); margin-bottom: 15px; color: var(--text-main); }
+.admin-notes-list { display: flex; flex-direction: column; gap: 12px; }
 
 .admin-note-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 16px;
-    border-radius: 10px;
-    transition: all 0.2s ease;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 16px; border-radius: 10px;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
-.admin-note-item:hover {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.15);
-    transform: translateY(-1px);
-}
+.admin-note-item:hover { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.15); transform: translateY(-1px); }
+.admin-note-content { display: flex; flex-direction: column; gap: 8px; flex-grow: 1; min-width: 0; }
+.admin-note-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.admin-note-subject { font-weight: bold; color: var(--accent-color); font-size: calc(15px * var(--font-scale)); }
+.admin-note-group-badge { background: rgba(0, 98, 177, 0.15); color: var(--accent-color); padding: 2px 8px; border-radius: 4px; font-size: calc(11px * var(--font-scale)); font-weight: bold; }
+.admin-note-text { color: var(--text-main); font-size: calc(14px * var(--font-scale)); line-height: 1.4; word-break: break-word; }
+.admin-note-meta { font-size: calc(12px * var(--font-scale)); color: var(--text-muted); display: flex; gap: 15px; }
 
-.admin-note-content {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    flex-grow: 1;
-    min-width: 0;
-}
-
-.admin-note-top {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.admin-note-subject {
-    font-weight: bold;
-    color: var(--accent-color);
-    font-size: calc(15px * var(--font-scale));
-}
-
-.admin-note-group-badge {
-    background: rgba(0, 98, 177, 0.15);
-    color: var(--accent-color);
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-size: calc(11px * var(--font-scale));
-    font-weight: bold;
-}
-
-.admin-note-text {
-    color: var(--text-main);
-    font-size: calc(14px * var(--font-scale));
-    line-height: 1.4;
-    word-break: break-word;
-}
-
-.admin-note-meta {
-    font-size: calc(12px * var(--font-scale));
-    color: var(--text-muted);
-    display: flex;
-    gap: 15px;
-}
-
-.btn-del-note {
-    background: rgba(239, 68, 68, 0.1);
-    color: #ef4444;
-    border: 1px solid rgba(239, 68, 68, 0.2);
-    border-radius: 6px;
-    padding: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.2s;
-    flex-shrink: 0;
-    margin-left: 15px;
-}
-
-.btn-del-note:hover {
-    background: #ef4444;
-    color: #fff;
-    border-color: #ef4444;
-}
+.btn-del-note { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 6px; padding: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color 0.2s, color 0.2s; flex-shrink: 0; margin-left: 15px; }
+.btn-del-note:hover { background: #ef4444; color: #fff; border-color: #ef4444; }
 
 /* =========================================
    МОБИЛЬНЫЙ АДАПТИВ
    ========================================= */
+@media (max-width: 900px) {
+    .notes-widget { margin-top: 20px; margin-bottom: 20px; }
+}
+
 @media (max-width: 768px) {
-    .notes-widget { margin-top: 20px; }
-    
     .notes-body-wrapper { max-height: 320px; }
-    
     .notes-footer { flex-direction: column; align-items: stretch; }
     .notes-footer .task-add-btn { width: 100%; }
-    
-    .form-grid {
-        grid-template-columns: 1fr;
-    }
-    
-    .admin-note-item {
-        flex-direction: column;
-        padding: 15px;
-    }
-    
-    .btn-del-note {
-        margin-left: 0;
-        margin-top: 15px;
-        width: 100%;
-    }
-    
-    .task-group-badge {
-        font-size: calc(9px * var(--font-scale));
-        padding: 1px 4px;
-    }
+    .form-grid { grid-template-columns: 1fr; }
+    .admin-note-item { flex-direction: column; padding: 15px; }
+    .btn-del-note { margin-left: 0; margin-top: 15px; width: 100%; }
+    .task-group-badge { font-size: calc(9px * var(--font-scale)); padding: 1px 4px; }
 }
