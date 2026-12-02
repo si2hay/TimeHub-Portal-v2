@@ -1,5 +1,6 @@
 /**
  * @file src/pages/app.page.js
+ * @description Главный дирижер приложения. Связывает все модули.
  */
 import { supabase } from '../api/supabase-client.js';
 import { getUserProfile } from '../api/profile.api.js';
@@ -84,7 +85,6 @@ async function initApp() {
 
         renderAppLayout(realWeek, formatDateRus(realDateStr));
 
-        // БЕЗ ВЫЗОВА updateContent! Пусть виджет сам обновляется
         const notesWidget = renderNotesWidget(notesStore);
         
         const placeNotesWidget = () => {
@@ -188,13 +188,13 @@ async function initApp() {
             const w = getWeekByOffset(weekOffset);
             const dataCenter = scheduleStore.get(w, selectedDay) || [];
 
-            const expandedSubjects = Array.from(contentEl.querySelectorAll('.schedule-card.expanded .lesson-subject'))
-                .map(el => el.textContent);
+            // ФИКС: Убрали сохранение expandedSubjects. 
+            // Теперь при смене дня все карточки будут свернуты (передаем пустой массив).
 
             const startHeight = contentEl.offsetHeight;
             
             contentEl.innerHTML = '';
-            const newContent = renderSchedule(dataCenter, userGroup, notesStore, expandedSubjects);
+            const newContent = renderSchedule(dataCenter, userGroup, notesStore, []);
             
             if (direction > 0) newContent.classList.add('enter-from-right');
             if (direction < 0) newContent.classList.add('enter-from-left');
