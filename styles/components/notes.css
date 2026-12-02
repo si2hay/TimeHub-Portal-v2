@@ -1,6 +1,7 @@
 /**
  * @file styles/components/notes.css
  * @description Стили для задач, виджета и модалки. Идеальные анимации.
+ * Обновлено: виджет заметок теперь имеет max-height и внутренний скролл.
  */
 
 /* =========================================
@@ -41,6 +42,7 @@
 .all-notes-list.allow-overflow,
 .all-notes-body.allow-overflow { 
     overflow: visible !important; 
+    max-height: none !important;
     z-index: 100; 
     position: relative;
 }
@@ -180,7 +182,35 @@
 }
 
 .notes-header h3 { margin: 0 0 15px 0; font-size: calc(18px * var(--font-scale)); color: var(--text-main); }
-.notes-body-wrapper { display: flex; flex-direction: column; gap: 15px; margin-bottom: 15px; }
+
+/* ФИКС: тело виджета теперь имеет ограничение по высоте и скролл */
+.notes-body-wrapper { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 15px; 
+    margin-bottom: 15px; 
+    
+    max-height: 340px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 4px;
+    
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-color) transparent;
+}
+
+.notes-body-wrapper::-webkit-scrollbar {
+    width: 4px;
+}
+.notes-body-wrapper::-webkit-scrollbar-track {
+    background: transparent;
+}
+.notes-body-wrapper::-webkit-scrollbar-thumb {
+    background: var(--accent-color);
+    border-radius: 2px;
+    opacity: 0.7;
+}
+
 .notes-section { display: flex; flex-direction: column; }
 .notes-section-title { font-size: calc(13px * var(--font-scale)); color: var(--accent-color); font-weight: bold; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
 
@@ -318,7 +348,7 @@
     flex-direction: column;
     gap: 8px;
     flex-grow: 1;
-    min-width: 0; /* Чтобы текст не вылезал */
+    min-width: 0;
 }
 
 .admin-note-top {
@@ -383,11 +413,14 @@
    ========================================= */
 @media (max-width: 768px) {
     .notes-widget { margin-top: 20px; }
+    
+    .notes-body-wrapper { max-height: 320px; }
+    
     .notes-footer { flex-direction: column; align-items: stretch; }
     .notes-footer .task-add-btn { width: 100%; }
     
     .form-grid {
-        grid-template-columns: 1fr; /* В один столбец на телефоне */
+        grid-template-columns: 1fr;
     }
     
     .admin-note-item {

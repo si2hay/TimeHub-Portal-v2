@@ -1,6 +1,7 @@
 /**
  * @file src/ui/admin-notes.ui.js
  * @description UI для создания групповых задач в админке.
+ * ФИКС: Приоритет выбора группы теперь: LocalStorage -> Группа профиля -> Первая в списке.
  */
 import { GROUPS } from '../constants/groups.js';
 import { ALL_SUBJECTS } from '../constants/dictionary.js';
@@ -15,6 +16,18 @@ export function renderNotesEditor(profile) {
 
     const isStarosta = profile?.role === 'starosta';
     const availableGroups = isStarosta ? [profile.group_name] : GROUPS;
+
+    // ФИКС: Сначала проверяем LocalStorage, потом группу пользователя, потом самую первую
+    const lastGroup = localStorage.getItem('admin_last_group');
+    let defaultGroup = availableGroups[0];
+
+    if (isStarosta && profile?.group_name) {
+        defaultGroup = profile.group_name;
+    } else if (lastGroup && availableGroups.includes(lastGroup)) {
+        defaultGroup = lastGroup;
+    } else if (profile?.group_name && availableGroups.includes(profile.group_name)) {
+        defaultGroup = profile.group_name;
+    }
 
     container.innerHTML = `
         <datalist id="dl-notes-subjects">
@@ -63,7 +76,14 @@ export function renderNotesEditor(profile) {
     `;
 
     const groupContainer = container.querySelector('#admin-notes-group');
-    const groupSelect = createSearchableSelect(availableGroups, availableGroups[0], 'Группа', 'admin-note-group');
+    const groupSelect = createSearchableSelect(
+        availableGroups, defaultGroup, 'Группа', 'admin-note-group',
+        (val) => {
+            if (!isStarosta) {
+                localStorage.setItem('admin_last_group', val);
+            }
+        }
+    );
     groupContainer.appendChild(groupSelect);
     if (isStarosta) {
         groupSelect.querySelector('.custom-capsule').style.pointerEvents = 'none';
@@ -84,7 +104,6 @@ export function renderAdminNotesSkeleton() {
     const list = document.getElementById('admin-notes-list');
     if (!list) return;
     
-    // Создаем 3 заглушки
     list.innerHTML = Array(3).fill(0).map(() => `
         <div class="admin-note-item skeleton-card" style="pointer-events: none; border-color: rgba(255,255,255,0.05);">
             <div class="admin-note-content">
@@ -109,7 +128,6 @@ export function renderAdminNotesList(notes, onDelete) {
 
     list.innerHTML = '';
     
-    // Сортируем: сначала новые
     const sorted = [...notes].sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
 
     sorted.forEach(note => {

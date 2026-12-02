@@ -1,11 +1,13 @@
 /**
  * @file src/ui/admin-schedule.ui.js
  * @description UI-компонент для редактирования расписания.
+ * ФИКС: Приоритет выбора группы теперь: LocalStorage -> Группа профиля -> Первая в списке.
  */
 import { GROUPS } from '../constants/groups.js';
 import { DICTIONARY, ALL_SUBJECTS, ALL_TEACHERS, ALL_ROOMS } from '../constants/dictionary.js';
 import { createSearchableSelect } from './custom-select.ui.js';
 import { escapeHTML } from '../features/sanitize.utils.js';
+import { getCurrentWeek, getCurrentDay } from '../features/date.logic.js';
 
 function setupTimeInput(input, nextInput = null) {
     input.type = 'text';
@@ -36,6 +38,26 @@ export function renderScheduleEditor(profile) {
         ? [profile.group_name] 
         : GROUPS;
 
+    // === Автовыбор значений ===
+    const currentWeek = getCurrentWeek();
+    const weekDisplay = `${currentWeek} неделя`;
+
+    const rawDay = getCurrentDay();
+    const currentDayIdx = rawDay > 5 ? 0 : rawDay - 1;
+    const dayDisplay = days[currentDayIdx];
+
+    // ФИКС: Сначала проверяем LocalStorage, потом группу пользователя, потом самую первую
+    const lastGroup = localStorage.getItem('admin_last_group');
+    let defaultGroup = availableGroups[0];
+    
+    if (profile?.role === 'starosta' && profile?.group_name) {
+        defaultGroup = profile.group_name;
+    } else if (lastGroup && availableGroups.includes(lastGroup)) {
+        defaultGroup = lastGroup;
+    } else if (profile?.group_name && availableGroups.includes(profile.group_name)) {
+        defaultGroup = profile.group_name;
+    }
+
     container.innerHTML = `
         <datalist id="dl-subjects">${ALL_SUBJECTS.map(s => `<option value="${s}">`).join('')}</datalist>
         <datalist id="dl-teachers">${ALL_TEACHERS.map(t => `<option value="${t}">`).join('')}</datalist>
@@ -56,15 +78,22 @@ export function renderScheduleEditor(profile) {
     `;
 
     const groupContainer = container.querySelector('#schedule-group-container');
-    const groupSelect = createSearchableSelect(availableGroups, availableGroups[0], 'Группа', 'edit-group');
+    const groupSelect = createSearchableSelect(
+        availableGroups, defaultGroup, 'Группа', 'edit-group',
+        (val) => {
+            if (profile?.role !== 'starosta') {
+                localStorage.setItem('admin_last_group', val);
+            }
+        }
+    );
     groupContainer.appendChild(groupSelect);
 
     const weekContainer = container.querySelector('#schedule-week-container');
-    const weekSelect = createSearchableSelect(weeks, weeks[0], 'Неделя', 'edit-week');
+    const weekSelect = createSearchableSelect(weeks, weekDisplay, 'Неделя', 'edit-week');
     weekContainer.appendChild(weekSelect);
 
     const dayContainer = container.querySelector('#schedule-day-container');
-    const daySelect = createSearchableSelect(days, days[0], 'День', 'edit-day');
+    const daySelect = createSearchableSelect(days, dayDisplay, 'День', 'edit-day');
     dayContainer.appendChild(daySelect);
 
     return container;

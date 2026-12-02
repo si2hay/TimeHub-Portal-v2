@@ -1,5 +1,6 @@
 /**
  * @file src/pages/admin.page.js
+ * @description Логика админ-панели. Исправлено: при открытии вкладка "Расписание" активна, а не просто подсвечена.
  */
 import { supabase } from '../api/supabase-client.js';
 import { getUserProfile } from '../api/profile.api.js';
@@ -76,6 +77,10 @@ async function initAdminPanel() {
         tabs.forEach(tab => {
             tab.addEventListener('click', () => switchTab(tab));
         });
+
+        // ФИКС: Автоматически открываем первую доступную вкладку при загрузке (Расписание)
+        const firstTab = document.querySelector('.admin-tab');
+        if (firstTab) switchTab(firstTab);
     });
 }
 

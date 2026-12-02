@@ -1,6 +1,7 @@
 /**
  * @file src/pages/admin/schedule.admin.js
  * @description Логика вкладки "Расписание" в админке.
+ * Добавлена авто-загрузка при открытии вкладки с предвыбранными значениями.
  */
 import { getScheduleForDay, saveDaySchedule } from '../../api/schedule.api.js';
 import { renderScheduleEditor, renderLessonsList } from '../../ui/admin-schedule.ui.js';
@@ -56,4 +57,7 @@ export function initScheduleTab(contentArea, profile) {
             btnSave.disabled = false;
         }
     });
+
+    // Авто-загрузка с предвыбранными группой / неделей / днём
+    setTimeout(() => btnLoad.click(), 50);
 }

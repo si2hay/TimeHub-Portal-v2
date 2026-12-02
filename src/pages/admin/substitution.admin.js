@@ -1,6 +1,7 @@
 /**
  * @file src/pages/admin/substitution.admin.js
  * @description Логика вкладки "Замены" в админке.
+ * Добавлена авто-загрузка при открытии вкладки с предвыбранными значениями.
  */
 import { getScheduleForDay } from '../../api/schedule.api.js';
 import { getSubstitutions, saveSubstitutions } from '../../api/substitution.api.js';
@@ -77,4 +78,7 @@ export function initSubstitutionTab(contentArea, profile) {
             btnSave.disabled = false;
         }
     });
+
+    // Авто-загрузка с предвыбранными датой и группой
+    setTimeout(() => btnLoad.click(), 50);
 }

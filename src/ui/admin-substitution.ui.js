@@ -1,12 +1,14 @@
 /**
  * @file src/ui/admin-substitution.ui.js
  * @description Отрисовка интерфейса редактирования замен.
+ * ФИКС: Приоритет выбора группы теперь: LocalStorage -> Группа профиля -> Первая в списке.
  */
 import { GROUPS } from '../constants/groups.js';
 import { DICTIONARY, ALL_SUBJECTS, ALL_TEACHERS, ALL_ROOMS } from '../constants/dictionary.js';
 import { createSearchableSelect } from './custom-select.ui.js';
 import { createDatepicker } from './custom-datepicker.ui.js';
-import { getTodayDateString } from '../features/date.logic.js';
+import { getDateForDayAndWeek } from '../features/date.logic.js';
+import { getSmartViewState } from '../features/smart-view.logic.js';
 import { escapeHTML } from '../features/sanitize.utils.js';
 
 function setupTimeInput(input, nextInput = null) {
@@ -35,6 +37,22 @@ export function renderSubstitutionEditor(profile) {
         ? [profile.group_name] 
         : GROUPS;
 
+    // === Автовыбор значений ===
+    const smart = getSmartViewState(profile?.group_name);
+    const defaultDate = getDateForDayAndWeek(smart.day, smart.offset);
+
+    // ФИКС: Сначала проверяем LocalStorage, потом группу пользователя, потом самую первую
+    const lastGroup = localStorage.getItem('admin_last_group');
+    let defaultGroup = availableGroups[0];
+
+    if (profile?.role === 'starosta' && profile?.group_name) {
+        defaultGroup = profile.group_name;
+    } else if (lastGroup && availableGroups.includes(lastGroup)) {
+        defaultGroup = lastGroup;
+    } else if (profile?.group_name && availableGroups.includes(profile.group_name)) {
+        defaultGroup = profile.group_name;
+    }
+
     container.innerHTML = `
         <datalist id="dl-sub-subjects">${ALL_SUBJECTS.map(s => `<option value="${s}">`).join('')}</datalist>
         <datalist id="dl-sub-teachers">${ALL_TEACHERS.map(t => `<option value="${t}">`).join('')}</datalist>
@@ -54,11 +72,18 @@ export function renderSubstitutionEditor(profile) {
     `;
 
     const dateContainer = container.querySelector('#sub-date-container');
-    const datePicker = createDatepicker(getTodayDateString());
+    const datePicker = createDatepicker(defaultDate);
     dateContainer.appendChild(datePicker);
 
     const groupContainer = container.querySelector('#sub-group-container');
-    const customSelect = createSearchableSelect(availableGroups, availableGroups[0], 'Группа', 'sub-group');
+    const customSelect = createSearchableSelect(
+        availableGroups, defaultGroup, 'Группа', 'sub-group',
+        (val) => {
+            if (profile?.role !== 'starosta') {
+                localStorage.setItem('admin_last_group', val);
+            }
+        }
+    );
     groupContainer.appendChild(customSelect);
 
     return container;

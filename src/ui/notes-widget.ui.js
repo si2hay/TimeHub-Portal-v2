@@ -1,6 +1,8 @@
 /**
  * @file src/ui/notes-widget.ui.js
  * @description Виджет заметок и ближайших дедлайнов.
+ * Анимация "по дуге" применяется ТОЛЬКО к новым элементам,
+ * чтобы при добавлении задачи не прыгал весь список.
  */
 import { escapeHTML } from '../features/sanitize.utils.js';
 import { getUnfinishedTasks } from '../features/notes.logic.js';
@@ -60,12 +62,22 @@ export function renderNotesWidget(store) {
     container.appendChild(bodyWrapper);
     container.appendChild(footer);
 
+    // Множества уже показанных ID — чтобы НЕ анимировать их повторно
+    const seenUpcomingIds = new Set();
+    const seenFreeIds = new Set();
+
     const renderUpcoming = () => {
         const tasks = store.getAllTasks();
         const isDone = (n) => store.isDone(n);
         
         // Берем ВСЕ незавершенные задачи
         const unfinishedTasks = getUnfinishedTasks(tasks, isDone);
+
+        // Чистим множество от тех, кого больше нет (удалены или выполнены)
+        const currentIds = new Set(unfinishedTasks.map(t => t.id));
+        for (const id of seenUpcomingIds) {
+            if (!currentIds.has(id)) seenUpcomingIds.delete(id);
+        }
 
         if (unfinishedTasks.length === 0) {
             upcomingSection.style.display = 'none';
@@ -81,8 +93,9 @@ export function renderNotesWidget(store) {
         const list = upcomingSection.querySelector('.upcoming-list');
         
         unfinishedTasks.forEach(t => {
+            const isNew = !seenUpcomingIds.has(t.id);
             const item = document.createElement('div');
-            item.className = 'upcoming-item animate-in';
+            item.className = 'upcoming-item' + (isNew ? ' animate-in' : '');
             
             // Показываем бейдж группы, если задача групповая
             const groupBadge = t.scope === 'group' ? `<span class="task-group-badge">👥 Группа</span>` : '';
@@ -97,6 +110,8 @@ export function renderNotesWidget(store) {
                 document.dispatchEvent(new CustomEvent('notes-updated'));
             }));
             list.appendChild(item);
+
+            seenUpcomingIds.add(t.id);
         });
     };
 
@@ -135,6 +150,7 @@ export function renderNotesWidget(store) {
             if (res.success) {
                 setTimeout(() => {
                     item.remove();
+                    seenFreeIds.delete(note.id);
                     checkEmptyFreeNotes();
                     document.dispatchEvent(new CustomEvent('notes-updated'));
                 }, 250);
@@ -175,6 +191,12 @@ export function renderNotesWidget(store) {
         `;
         const freeNotes = store.getFreeNotes().sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
         
+        // Чистим seen-множество
+        const currentIds = new Set(freeNotes.map(n => n.id));
+        for (const id of seenFreeIds) {
+            if (!currentIds.has(id)) seenFreeIds.delete(id);
+        }
+
         if (freeNotes.length === 0) {
             checkEmptyFreeNotes();
             return;
@@ -182,7 +204,11 @@ export function renderNotesWidget(store) {
 
         const list = document.createElement('div');
         list.className = 'free-notes-list';
-        freeNotes.forEach(note => list.appendChild(createFreeNoteItem(note)));
+        freeNotes.forEach(note => {
+            const isNew = !seenFreeIds.has(note.id);
+            list.appendChild(createFreeNoteItem(note, isNew));
+            seenFreeIds.add(note.id);
+        });
         freeSection.appendChild(list);
         checkEmptyFreeNotes();
     };
@@ -208,6 +234,8 @@ export function renderNotesWidget(store) {
                 freeSection.appendChild(list);
             }
             
+            // Помечаем как "уже видели", чтобы renderFreeNotes не анимировал его повторно
+            seenFreeIds.add(res.note.id);
             const newItem = createFreeNoteItem(res.note, true);
             list.appendChild(newItem);
             
