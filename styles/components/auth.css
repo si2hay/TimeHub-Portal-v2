@@ -1,6 +1,6 @@
 /**
  * @file styles/components/auth.css
- * @description Стили авторизации. Настоящая хаотичная лава-лампа и свайпы.
+ * @description Стили авторизации. Настоящая хаотичная лава-лампа и жидкие кнопки.
  */
 
 .auth-wrapper {
@@ -30,83 +30,23 @@
 
 .lava-blob {
     position: absolute;
-    /* Форма капли */
     border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
-    filter: blur(50px);
-    opacity: 0.7;
+    filter: blur(60px);
+    opacity: 0.6;
     will-change: transform, border-radius;
-    /* Смешивание цветов для эффекта свечения */
     mix-blend-mode: screen;
 }
 
-/* Задаем размеры, цвета и хаотичные анимации */
-.blob-1 {
-    width: 500px; height: 500px;
-    background: #005EB8; /* Глубокий синий */
-    top: -10%; left: -10%;
-    animation: lavaMove1 15s infinite alternate ease-in-out, morph 12s infinite alternate ease-in-out;
-}
+.blob-1 { width: 500px; height: 500px; background: #005EB8; top: -10%; left: -10%; animation: lavaMove1 15s infinite alternate ease-in-out, morph 12s infinite alternate ease-in-out; }
+.blob-2 { width: 450px; height: 450px; background: #00A3E0; bottom: -10%; right: -10%; animation: lavaMove2 18s infinite alternate ease-in-out, morph 15s infinite alternate ease-in-out; animation-delay: -5s; }
+.blob-3 { width: 400px; height: 400px; background: #0077D9; top: 40%; left: 40%; animation: lavaMove3 20s infinite alternate ease-in-out, morph 18s infinite alternate ease-in-out; animation-delay: -10s; opacity: 0.5; }
+.blob-4 { width: 300px; height: 300px; background: #8b5cf6; top: 10%; right: 20%; animation: lavaMove1 22s infinite alternate ease-in-out reverse, morph 14s infinite alternate ease-in-out; opacity: 0.6; }
+.blob-5 { width: 350px; height: 350px; background: #00d2ff; bottom: 20%; left: 10%; animation: lavaMove2 17s infinite alternate ease-in-out reverse, morph 16s infinite alternate ease-in-out; opacity: 0.4; }
 
-.blob-2 {
-    width: 450px; height: 450px;
-    background: #00A3E0; /* Бирюзовый */
-    bottom: -10%; right: -10%;
-    animation: lavaMove2 18s infinite alternate ease-in-out, morph 15s infinite alternate ease-in-out;
-    animation-delay: -5s;
-}
-
-.blob-3 {
-    width: 400px; height: 400px;
-    background: #0077D9; /* Средний синий */
-    top: 40%; left: 40%;
-    animation: lavaMove3 20s infinite alternate ease-in-out, morph 18s infinite alternate ease-in-out;
-    animation-delay: -10s;
-    opacity: 0.5;
-}
-
-.blob-4 {
-    width: 300px; height: 300px;
-    background: #8b5cf6; /* Фиолетовый */
-    top: 10%; right: 20%;
-    animation: lavaMove1 22s infinite alternate ease-in-out reverse, morph 14s infinite alternate ease-in-out;
-    opacity: 0.6;
-}
-
-.blob-5 {
-    width: 350px; height: 350px;
-    background: #00d2ff; /* Яркий голубой */
-    bottom: 20%; left: 10%;
-    animation: lavaMove2 17s infinite alternate ease-in-out reverse, morph 16s infinite alternate ease-in-out;
-    opacity: 0.4;
-}
-
-/* Хаотичные движения */
-@keyframes lavaMove1 {
-    0% { transform: translate(0, 0) scale(1) rotate(0deg); }
-    33% { transform: translate(100px, -100px) scale(1.2) rotate(120deg); }
-    66% { transform: translate(-50px, 150px) scale(0.8) rotate(240deg); }
-    100% { transform: translate(50px, 50px) scale(1.1) rotate(360deg); }
-}
-
-@keyframes lavaMove2 {
-    0% { transform: translate(0, 0) scale(1) rotate(0deg); }
-    50% { transform: translate(-150px, -50px) scale(1.3) rotate(180deg); }
-    100% { transform: translate(100px, 100px) scale(0.9) rotate(360deg); }
-}
-
-@keyframes lavaMove3 {
-    0% { transform: translate(0, 0) scale(1) rotate(0deg); }
-    50% { transform: translate(150px, 150px) scale(0.9) rotate(-180deg); }
-    100% { transform: translate(-100px, -100px) scale(1.2) rotate(-360deg); }
-}
-
-/* Меняем форму капли */
-@keyframes morph {
-    0% { border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; }
-    34% { border-radius: 70% 30% 50% 50% / 30% 30% 70% 70%; }
-    67% { border-radius: 100% 60% 60% 100% / 100% 100% 60% 60%; }
-    100% { border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; }
-}
+@keyframes lavaMove1 { 0% { transform: translate(0, 0) scale(1) rotate(0deg); } 33% { transform: translate(100px, -100px) scale(1.2) rotate(120deg); } 66% { transform: translate(-50px, 150px) scale(0.8) rotate(240deg); } 100% { transform: translate(50px, 50px) scale(1.1) rotate(360deg); } }
+@keyframes lavaMove2 { 0% { transform: translate(0, 0) scale(1) rotate(0deg); } 50% { transform: translate(-150px, -50px) scale(1.3) rotate(180deg); } 100% { transform: translate(100px, 100px) scale(0.9) rotate(360deg); } }
+@keyframes lavaMove3 { 0% { transform: translate(0, 0) scale(1) rotate(0deg); } 50% { transform: translate(150px, 150px) scale(0.9) rotate(-180deg); } 100% { transform: translate(-100px, -100px) scale(1.2) rotate(-360deg); } }
+@keyframes morph { 0% { border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; } 34% { border-radius: 70% 30% 50% 50% / 30% 30% 70% 70%; } 67% { border-radius: 100% 60% 60% 100% / 100% 100% 60% 60%; } 100% { border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%; } }
 
 /* =========================================
    КОНТЕЙНЕР (ПК)
@@ -118,8 +58,8 @@
     min-height: 600px;
     border-radius: 30px;
     background: rgba(10, 15, 25, 0.6) !important; 
-    backdrop-filter: blur(20px) !important;
-    -webkit-backdrop-filter: blur(20px) !important;
+    backdrop-filter: blur(25px) !important;
+    -webkit-backdrop-filter: blur(25px) !important;
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
     box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.8) !important;
     z-index: 10;
@@ -129,30 +69,12 @@
     user-select: none;
 }
 
-.auth-split-container.is-swiping {
-    cursor: grabbing;
-}
+.auth-split-container.is-swiping { cursor: grabbing; }
 
-@keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(40px); }
-    to { opacity: 1; transform: translateY(0); }
-}
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
 
-.auth-forms-track {
-    display: flex;
-    width: 100%;
-    height: 100%;
-}
-
-.auth-form-panel {
-    flex: 1;
-    min-width: 0;
-    padding: 50px 40px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    position: relative;
-}
+.auth-forms-track { display: flex; width: 100%; height: 100%; }
+.auth-form-panel { flex: 1; min-width: 0; padding: 50px 40px; display: flex; flex-direction: column; justify-content: center; position: relative; }
 
 .auth-title {
     text-align: center;
@@ -163,20 +85,12 @@
     white-space: nowrap;
 }
 
-.auth-form {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-}
+.auth-form { display: flex; flex-direction: column; gap: 18px; }
 
 /* =========================================
-   ИНПУТЫ И ГЛАЗОК
+   ЖИДКИЕ ИНПУТЫ
    ========================================= */
-.input-wrapper {
-    position: relative;
-    width: 100%;
-}
-
+.input-wrapper { position: relative; width: 100%; }
 .input-wrapper input {
     width: 100%;
     padding: 15px 16px;
@@ -189,13 +103,27 @@
     outline: none;
     transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
     box-sizing: border-box;
+    position: relative;
+    z-index: 2;
 }
 
 .input-wrapper input:focus {
     background: rgba(0, 0, 0, 0.6);
-    border-color: #00a3e0;
-    box-shadow: 0 0 0 4px rgba(0, 163, 224, 0.15);
+    border-color: #0ea5e9;
+    box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.15);
 }
+
+/* Жидкий слой внутри инпута */
+.input-liquid-fill {
+    position: absolute;
+    bottom: 0; left: 0; width: 100%; height: 0%;
+    background: rgba(14, 165, 233, 0.15);
+    border-radius: 0 0 12px 12px;
+    transition: height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 1;
+    pointer-events: none;
+}
+.input-wrapper input:focus ~ .input-liquid-fill { height: 100%; }
 
 /* Подсветка ошибки */
 .input-wrapper input.input-error,
@@ -205,39 +133,21 @@
     animation: shakeX 0.4s ease-in-out;
 }
 
-@keyframes shakeX {
-    0%, 100% { transform: translateX(0); }
-    20% { transform: translateX(-5px); }
-    40% { transform: translateX(5px); }
-    60% { transform: translateX(-3px); }
-    80% { transform: translateX(3px); }
-}
+@keyframes shakeX { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
 
 /* Кнопка показа пароля */
 .toggle-password {
-    position: absolute;
-    right: 15px;
-    top: 50%;
-    transform: translateY(-50%);
-    background: none;
-    border: none;
-    color: rgba(255, 255, 255, 0.4);
-    cursor: pointer;
-    padding: 5px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: color 0.2s, transform 0.2s;
+    position: absolute; right: 15px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; color: rgba(255, 255, 255, 0.4);
+    cursor: pointer; padding: 5px; display: flex; align-items: center; justify-content: center;
+    transition: color 0.2s, transform 0.2s; z-index: 3;
 }
-.toggle-password:hover {
-    color: #00a3e0;
-    transform: translateY(-50%) scale(1.1);
-}
-.toggle-password.active {
-    color: #00a3e0;
-}
+.toggle-password:hover { color: #0ea5e9; transform: translateY(-50%) scale(1.1); }
+.toggle-password.active { color: #0ea5e9; }
 
-/* Кнопки отправки */
+/* =========================================
+   ЖИДКИЕ КНОПКИ
+   ========================================= */
 .auth-submit-btn {
     margin-top: 10px;
     padding: 15px;
@@ -245,191 +155,97 @@
     border-radius: 12px;
     font-weight: 700;
     letter-spacing: 0.5px;
-    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
 }
 
-.auth-submit-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+/* Слой воды для кнопок */
+.liquid-btn::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; width: 100%; height: 0%;
+    background: rgba(255, 255, 255, 0.2);
+    z-index: -1;
+    border-radius: 40% 60% 0 0 / 20px 20px 0 0;
+    transition: height 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-radius 0.4s;
 }
-.auth-submit-btn:active {
-    transform: translateY(1px);
+
+.liquid-btn:hover::before {
+    height: 100%;
+    border-radius: 0;
 }
+
+.auth-submit-btn .btn-text { position: relative; z-index: 2; }
 
 /* =========================================
    ПК-ШТОРКА (МАТОВОЕ СТЕКЛО)
    ========================================= */
 .auth-overlay-panel {
-    position: absolute;
-    top: 0; left: 50%;
-    width: 50%; height: 100%;
+    position: absolute; top: 0; left: 50%; width: 50%; height: 100%;
     background: linear-gradient(135deg, rgba(11, 19, 32, 0.98) 0%, rgba(6, 10, 18, 0.99) 100%);
     border-left: 1px solid rgba(255, 255, 255, 0.08);
-    z-index: 20;
-    border-radius: 40px 0 0 40px;
-    transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1), 
-                border-radius 0.8s cubic-bezier(0.65, 0, 0.35, 1),
-                box-shadow 0.8s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
+    z-index: 20; border-radius: 40px 0 0 40px;
+    transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1), border-radius 0.8s cubic-bezier(0.65, 0, 0.35, 1), box-shadow 0.8s ease;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
     box-shadow: -20px 0 60px rgba(0, 0, 0, 0.6);
 }
 
 .auth-split-container.is-register .auth-overlay-panel {
     transform: translateX(-100%);
     border-radius: 0 40px 40px 0;
-    border-left: none;
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    border-left: none; border-right: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: 20px 0 60px rgba(0, 0, 0, 0.6);
 }
 
 .overlay-content {
-    position: absolute;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: 50px;
-    width: 100%;
-    color: #fff;
-    transition: opacity 0.4s ease;
+    position: absolute; display: flex; flex-direction: column; align-items: center; text-align: center;
+    padding: 50px; width: 100%; color: #fff; transition: opacity 0.4s ease;
 }
 
-.overlay-content h2 {
-    font-size: calc(36px * var(--font-scale));
-    margin-bottom: 15px;
-    text-shadow: 0 4px 15px rgba(0,0,0,0.5);
-}
-
-.overlay-content p {
-    font-size: calc(15px * var(--font-scale));
-    margin-bottom: 35px;
-    opacity: 0.85;
-    line-height: 1.6;
-}
+.overlay-content h2 { font-size: calc(36px * var(--font-scale)); margin-bottom: 15px; text-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+.overlay-content p { font-size: calc(15px * var(--font-scale)); margin-bottom: 35px; opacity: 0.85; line-height: 1.6; }
 
 .btn-glass-cta {
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.3);
-    color: #fff;
-    padding: 15px 40px;
-    font-size: calc(16px * var(--font-scale));
-    border-radius: 30px;
-    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-family: inherit;
-    font-weight: bold;
-    cursor: pointer;
-    overflow: hidden;
-    position: relative;
+    color: #fff; padding: 15px 40px; font-size: calc(16px * var(--font-scale));
+    border-radius: 30px; transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    display: flex; align-items: center; gap: 12px; font-family: inherit; font-weight: bold;
+    cursor: pointer; overflow: hidden; position: relative;
 }
 
 .btn-glass-cta::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
+    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
     background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-    transform: translateX(-100%);
-    transition: transform 0.6s ease;
+    transform: translateX(-100%); transition: transform 0.6s ease;
 }
-
-.btn-glass-cta:hover::before {
-    transform: translateX(100%);
-}
-
-.btn-glass-cta:hover {
-    background: rgba(255, 255, 255, 0.15);
-    transform: translateY(-3px);
-    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
-    border-color: #00a3e0;
-}
-
-.btn-glass-cta .arrow-icon {
-    transition: transform 0.3s ease;
-}
-
-.btn-glass-cta:hover .arrow-icon {
-    /* Для левой стрелки */
-    transform: translateX(-6px);
-}
-.btn-glass-cta:hover .arrow-icon:last-child {
-    /* Для правой стрелки */
-    transform: translateX(6px);
-}
+.btn-glass-cta:hover::before { transform: translateX(100%); }
+.btn-glass-cta:hover { background: rgba(255, 255, 255, 0.15); transform: translateY(-3px); box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4); border-color: #0ea5e9; }
+.btn-glass-cta .arrow-icon { transition: transform 0.3s ease; }
+.btn-glass-cta:hover .arrow-icon { transform: translateX(-6px); }
+.btn-glass-cta:hover .arrow-icon:last-child { transform: translateX(6px); }
 
 /* Сообщения */
-.auth-message {
-    margin-top: 15px;
-    text-align: center;
-    font-size: calc(14px * var(--font-scale));
-    min-height: 20px;
-    font-weight: bold;
-}
+.auth-message { margin-top: 15px; text-align: center; font-size: calc(14px * var(--font-scale)); min-height: 20px; font-weight: bold; }
 .auth-message.error { color: #ff4d4d; text-shadow: 0 0 10px rgba(255, 77, 77, 0.3); }
 .auth-message.success { color: #10b981; text-shadow: 0 0 10px rgba(16, 185, 129, 0.3); }
 .auth-message.loading { color: #fbbf24; }
 
-.mobile-switch {
-    display: none;
-}
+.mobile-switch { display: none; }
 
 /* =========================================
-   МОБИЛЬНЫЙ АДАПТИВ (СЛАЙДЕР + СВАЙП)
+   МОБИЛЬНЫЙ АДАПТИВ
    ========================================= */
 @media (max-width: 768px) {
-    .auth-wrapper {
-        padding: 15px;
-    }
-
-    .auth-split-container {
-        max-width: 420px;
-        min-height: auto;
-        display: block; 
-        border-radius: 24px;
-    }
-
-    .auth-overlay-panel {
-        display: none;
-    }
-
-    .auth-forms-track {
-        display: flex;
-        width: 200%;
-        transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-        will-change: transform;
-    }
-
-    .auth-form-panel {
-        width: 50%;
-        padding: 35px 25px;
-        flex: none;
-    }
-
-    .auth-split-container.is-register .auth-forms-track {
-        transform: translateX(-50%);
-    }
-
-    .mobile-switch {
-        display: block;
-        text-align: center;
-        margin-top: 30px;
-        font-size: calc(15px * var(--font-scale));
-        color: var(--text-muted);
-    }
-
-    .mobile-switch a {
-        color: #00a3e0;
-        text-decoration: none;
-        font-weight: bold;
-        padding: 5px;
-    }
-
+    .auth-wrapper { padding: 15px; }
+    .auth-split-container { max-width: 420px; min-height: auto; display: block; border-radius: 24px; }
+    .auth-overlay-panel { display: none; }
+    .auth-forms-track { display: flex; width: 200%; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); will-change: transform; }
+    .auth-form-panel { width: 50%; padding: 35px 25px; flex: none; }
+    .auth-split-container.is-register .auth-forms-track { transform: translateX(-50%); }
+    .mobile-switch { display: block; text-align: center; margin-top: 30px; font-size: calc(15px * var(--font-scale)); color: var(--text-muted); }
+    .mobile-switch a { color: #0ea5e9; text-decoration: none; font-weight: bold; padding: 5px; }
     .auth-title { font-size: calc(24px * var(--font-scale)); white-space: normal; }
-    
-    /* На мобилках убираем тяжелые блюры для скорости */
     .lava-blob { filter: blur(40px); }
 }

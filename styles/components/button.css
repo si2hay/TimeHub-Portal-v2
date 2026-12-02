@@ -20,184 +20,127 @@
     text-decoration: none;
     box-sizing: border-box;
     outline: none;
-    
     white-space: normal;
     text-align: center;
     word-break: break-word;
     height: auto; 
     min-height: 40px;
     line-height: 1.2;
-
     width: auto;
     -webkit-tap-highlight-color: transparent;
 }
 
-.btn:active {
-    transform: scale(0.96);
-}
+.btn:active { transform: scale(0.96); }
 
-/* Основная кнопка (берет цвет из темы) */
-.btn-primary {
-    background: var(--accent-color);
-    color: var(--accent-text, #ffffff);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-}
-.btn-primary:hover {
-    background: var(--accent-hover);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
-}
-
-/* Успешная кнопка (Сохранить) */
-.btn-success { 
-    background: rgba(16, 185, 129, 0.15); 
-    color: #10b981; 
-    border-color: rgba(16, 185, 129, 0.3); 
-}
-.btn-success:hover { 
-    background: #10b981; 
-    color: #ffffff; 
-    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
-}
-
-/* Опасная кнопка (Выйти, Удалить) */
-.btn-danger {
-    background: rgba(239, 68, 68, 0.1);
-    color: #ef4444;
-    border-color: rgba(239, 68, 68, 0.3);
-}
-.btn-danger:hover { 
-    background: #ef4444; 
-    color: #ffffff; 
-    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
-}
-
-/* Прозрачная кнопка (Настройки) */
-.btn-ghost {
-    background: var(--glass-bg);
-    color: var(--text-main);
-    border-color: var(--border-color);
-}
-.btn-ghost:hover { 
-    background: rgba(128,128,128,0.2); 
-    border-color: var(--accent-color); 
-}
-
-/* Маленькая кнопка (крестик) */
-.btn-icon {
-    padding: 0;
-    width: calc(32px * var(--font-scale));
-    height: calc(32px * var(--font-scale));
-    min-height: calc(32px * var(--font-scale));
-    border-radius: calc(var(--border-radius) * 0.6);
-    flex-shrink: 0;
-    font-size: calc(14px * var(--font-scale));
-}
-
-/* Пунктирная кнопка (Добавить пару) */
-.btn-dashed {
-    background: transparent;
-    color: var(--text-muted);
-    border: 2px dashed var(--border-color);
-    width: 100%;
-}
-.btn-dashed:hover { 
-    color: var(--accent-color); 
-    border-color: var(--accent-color); 
-    background: rgba(128,128,128,0.05); 
-}
-
+.btn-primary { background: var(--accent-color); color: var(--accent-text, #ffffff); box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); }
+.btn-primary:hover { background: var(--accent-hover); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3); }
+.btn-success { background: rgba(16, 185, 129, 0.15); color: #10b981; border-color: rgba(16, 185, 129, 0.3); }
+.btn-success:hover { background: #10b981; color: #ffffff; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4); }
+.btn-danger { background: rgba(239, 68, 68, 0.1); color: #ef4444; border-color: rgba(239, 68, 68, 0.3); }
+.btn-danger:hover { background: #ef4444; color: #ffffff; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4); }
+.btn-ghost { background: var(--glass-bg); color: var(--text-main); border-color: var(--border-color); }
+.btn-ghost:hover { background: rgba(128,128,128,0.2); border-color: var(--accent-color); }
+.btn-icon { padding: 0; width: calc(32px * var(--font-scale)); height: calc(32px * var(--font-scale)); min-height: calc(32px * var(--font-scale)); border-radius: calc(var(--border-radius) * 0.6); flex-shrink: 0; font-size: calc(14px * var(--font-scale)); }
+.btn-dashed { background: transparent; color: var(--text-muted); border: 2px dashed var(--border-color); width: 100%; }
+.btn-dashed:hover { color: var(--accent-color); border-color: var(--accent-color); background: rgba(128,128,128,0.05); }
 .btn-full { width: 100%; }
 
 /* =========================================
-   ЭФФЕКТ "ЖИДКОСТИ" (ВОЛНА) ДЛЯ УДЕРЖАНИЯ
+   ЭФФЕКТ ЖИДКОСТИ (УДЕРЖАНИЕ)
    ========================================= */
 .btn-hold-action {
     position: relative;
     overflow: hidden;
-    -webkit-user-select: none;
-    user-select: none;
-    z-index: 1;
+    border-radius: 12px !important;
     
-    /* Время анимации по умолчанию, JS перезапишет его */
-    --hold-duration: 3000ms;
+    background: rgba(14, 165, 233, 0.08) !important;
+    color: #0ea5e9 !important;
+    border: 1px solid rgba(14, 165, 233, 0.4) !important;
+    box-shadow: none !important; 
     
-    /* Базовые цвета (как у btn-danger) */
-    background-color: rgba(239, 68, 68, 0.1) !important;
-    color: #ef4444 !important;
-    border-color: rgba(239, 68, 68, 0.3) !important;
-    
-    transition: color 0.2s ease, border-color 0.2s ease !important;
+    transition: color 0.3s, border-color 0.3s !important;
+    --hold-progress: 0;
 }
 
-/* Слой 1: Основная жидкость (темная) */
-.btn-hold-action::before {
-    content: '';
-    position: absolute;
-    left: -10%;
-    bottom: 0;
-    width: 120%;
-    height: 0%;
-    background: #ef4444;
-    z-index: -2;
-    border-radius: 50% 50% 0 0 / 20px 20px 0 0; 
-}
-
-/* Слой 2: Волна спереди (полупрозрачная) */
-.btn-hold-action::after {
-    content: '';
-    position: absolute;
-    left: -10%;
-    bottom: 0;
-    width: 120%;
-    height: 0%;
-    background: rgba(255, 255, 255, 0.2);
-    z-index: -1;
-    border-radius: 50% 50% 0 0 / 30px 30px 0 0;
-}
-
-/* Когда зажали кнопку */
+.btn-hold-action.has-progress,
 .btn-hold-action.is-holding {
     color: #ffffff !important;
-    border-color: #ef4444 !important;
+    border-color: #0ea5e9 !important;
+    background: transparent !important;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.6);
 }
 
-/* Анимация наливания и покачивания */
-.btn-hold-action.is-holding::before {
-    animation: 
-        liquid-fill var(--hold-duration) linear forwards,
-        liquid-wobble 0.8s infinite alternate ease-in-out;
+.btn-text {
+    position: relative;
+    z-index: 10;
 }
 
-.btn-hold-action.is-holding::after {
-    animation: 
-        liquid-fill var(--hold-duration) linear forwards,
-        liquid-wobble-reverse 1s infinite alternate ease-in-out;
+/* Контейнер для жидкости */
+.btn-liquid-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
 }
 
-/* Ключевые кадры для наливания */
-@keyframes liquid-fill {
-    0% { 
-        height: 0%; 
-        border-radius: 50% 50% 0 0 / 20px 20px 0 0; 
-    }
-    100% { 
-        height: 150%; 
-        border-radius: 0; 
-    }
+/* Основной слой воды (поднимается) */
+.liquid-fill {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: calc(var(--hold-progress) * 100%);
+    background: #0369a1; /* Темная вода */
 }
 
-/* Ключевые кадры для покачивания жидкости */
-@keyframes liquid-wobble {
-    0% { transform: translateX(-4%) rotate(2deg); }
-    100% { transform: translateX(4%) rotate(-2deg); }
+/* Слой волн (крепится к верху воды) */
+.liquid-wave {
+    position: absolute;
+    left: 0;
+    width: 200%;
+    height: 15px; /* Высота волны */
+    
+    /* Волна сидит ровно на границе воды (100% от высоты .liquid-fill) */
+    bottom: calc(var(--hold-progress) * 100%);
+    
+    /* SVG волна синего цвета */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0,10 Q25,20 50,10 T100,10 L100,20 L0,20 Z' fill='%230ea5e9'/%3E%3C/svg%3E");
+    background-size: 50% 100%;
+    
+    animation: wave-move 2s linear infinite;
+    opacity: calc(var(--hold-progress) * 20); /* Прячем, когда пусто */
 }
 
-@keyframes liquid-wobble-reverse {
-    0% { transform: translateX(4%) rotate(-1.5deg); }
-    100% { transform: translateX(-4%) rotate(1.5deg); }
+/* Вторая волна (полупрозрачная, движется медленнее) */
+.wave-2 {
+    height: 20px;
+    bottom: calc(var(--hold-progress) * 100% - 5px); /* Чуть ниже первой */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0,10 Q25,0 50,10 T100,10 L100,20 L0,20 Z' fill='%2338bdf8'/%3E%3C/svg%3E");
+    animation: wave-move 3s linear infinite reverse;
+    opacity: calc(var(--hold-progress) * 10);
 }
 
-/* Кнопка Админ-панели (благородный янтарный, выделяется на фоне) */
+/* Движение волн (сдвиг ровно на 1 волну) */
+@keyframes wave-move {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+/* Вспышка при успехе */
+.btn-hold-action.is-completed {
+    background-color: #0ea5e9 !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 20px rgba(14, 165, 233, 0.6) !important;
+    border-color: #0ea5e9 !important;
+}
+.btn-hold-action.is-completed .liquid-fill,
+.btn-hold-action.is-completed .liquid-wave {
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+/* Кнопка Админ-панели (благородный янтарный) */
 .btn-admin {
     background: linear-gradient(135deg, #f59e0b, #d97706);
     color: #ffffff;
