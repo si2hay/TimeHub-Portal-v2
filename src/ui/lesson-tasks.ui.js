@@ -17,7 +17,7 @@ export function renderLessonTasks(notes, store, subject, onUpdate) {
     
     const emptyMsg = document.createElement('div');
     emptyMsg.className = 'task-empty';
-    emptyMsg.textContent = 'Задач пока нет. Запиши, что нужно сделать 👇';
+    emptyMsg.textContent = 'Задач пока нет. Запиши, что нужно сделать';
     list.appendChild(emptyMsg);
 
     const updateEmptyState = () => {

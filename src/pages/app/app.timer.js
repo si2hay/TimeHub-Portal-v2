@@ -1,6 +1,6 @@
 /**
  * @file src/pages/app/app.timer.js
- * @description Taymer i logika blizhayshey pary.
+ * @description Таймер и логика ближайшей пары.
  */
 import { getNow, getDateForDayAndWeek, getWeekByOffset, getDayNameRusAccusative, getDayShortRus } from '../../features/date.logic.js';
 import { getBellsForGroup } from '../../features/bells.logic.js';
@@ -32,7 +32,7 @@ export function initTimer(ctx) {
         const diffDays = Math.round((targetDate - todayDate) / (1000 * 60 * 60 * 24));
 
         if (diffDays < 0) {
-            updateTimerUI({ status: 'empty', text: 'V etot den pary uzhe proshli', progress: 0 });
+            updateTimerUI({ status: 'empty', text: 'В этот день пары уже прошли', progress: 0 });
             return;
         }
 
@@ -67,7 +67,7 @@ export function initTimer(ctx) {
         }
 
         if (!foundLesson) {
-            updateTimerUI({ status: 'empty', text: 'Par na blizhayshie dni net', progress: 0 });
+            updateTimerUI({ status: 'empty', text: 'Пар на ближайшие дни нет', progress: 0 });
             return;
         }
 
@@ -82,14 +82,14 @@ export function initTimer(ctx) {
 
         const minsLeft = (finalDiffDays * 24 * 60) + targetMins - currentMins;
 
-        let dayLabel = 'Segodnya';
-        if (finalDiffDays === 1) dayLabel = 'Zavtra';
-        else if (finalDiffDays === 2) dayLabel = 'Poslezavtra';
+        let dayLabel = 'сегодня';
+        if (finalDiffDays === 1) dayLabel = 'завтра';
+        else if (finalDiffDays === 2) dayLabel = 'послезавтра';
         else if (finalDiffDays > 2) dayLabel = getDayNameRusAccusative(searchDay);
 
         updateTimerUI({
             status: 'waiting',
-            text: `Do pary ${dayLabel} v ${foundStartStr}:`,
+            text: `До пары ${dayLabel} в ${foundStartStr}:`,
             subject: foundLesson.subject,
             room: foundLesson.room,
             timeLeft: formatBigTimeLeft(minsLeft),
